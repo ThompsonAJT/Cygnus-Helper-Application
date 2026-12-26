@@ -132,3 +132,20 @@ test('during a Lie Detector alarm the buff shows as gone but the chime waits', a
   // the gentle chime comes once the alarm is over
   await expect.poll(() => page.evaluate(() => window.__sines), { timeout: 6000 }).toBeGreaterThan(0);
 });
+
+test('you can drag a box around the buff instead of clicking', async ({ page }) => {
+  await startWatching(page);
+  await page.click('#buff');
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'learn');
+  const c = await iconOnPreview(page, 3); // "bolt"
+  const half = 18; // a bit bigger than the icon on the preview
+  await page.mouse.move(c.x - half, c.y - half);
+  await page.mouse.down();
+  await page.mouse.move(c.x, c.y, { steps: 4 });
+  await page.mouse.move(c.x + half, c.y + half, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'ok');
+
+  await page.evaluate(() => { window.__buffs = ['sun', 'leaf', 'moon']; });
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 7000 });
+});
