@@ -2,7 +2,7 @@
 import { store } from './dom.js';
 
 export const state = {
-  th: +(store('ld_th') || 30), // alarm threshold, percent
+  th: +(store('ld_th2') || 50), // alarm threshold, percent (ld_th2: layout-based score)
 
   // capture
   stream: null,
@@ -17,6 +17,8 @@ export const state = {
   prevSig: null,
   sameFor: 0,
   frozen: false,
+  box: null, // where the best popup match is, in preview fractions
+  boxScore: 0,
 
   // alarm
   alarming: false,
