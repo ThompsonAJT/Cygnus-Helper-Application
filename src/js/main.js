@@ -7,6 +7,7 @@ import { initAlarm, startAlarm, stopAlarm } from './alarm.js';
 import { initGuide, setFrozen } from './guide.js';
 import { initTheme } from './theme.js';
 import { grab, start, stop } from './capture.js';
+import { buffRect, checkBuff, initBuff, learnAt } from './buff.js';
 
 $('vol').value = store('ld_vol') || 70;
 $('vol').oninput = (e) => store('ld_vol', e.target.value);
@@ -21,6 +22,23 @@ function fitPv() {
 }
 new ResizeObserver(fitPv).observe(pvc);
 
+/** Where the buff strip is drawn on the preview while teaching a buff (canvas pixels). */
+function learnView(v) {
+  const { sx, sy, sw, sh } = buffRect(v.videoWidth, v.videoHeight);
+  const W2 = pvc.width, H2 = pvc.height, k = Math.min(W2 / sw, H2 / sh);
+  return { sx, sy, sw, sh, dx: (W2 - sw * k) / 2, dy: (H2 - sh * k) / 2, dw: sw * k, dh: sh * k };
+}
+
+// Clicking the preview while teaching a buff picks the icon under the cursor.
+pvc.addEventListener('click', (e) => {
+  const v = state.video;
+  if (!state.buffLearning || !v || !v.videoWidth) return;
+  const L = learnView(v), r = pvc.getBoundingClientRect(), d = pvc.width / r.width;
+  const fx = ((e.clientX - r.left) * d - L.dx) / L.dw;
+  const fy = ((e.clientY - r.top) * d - L.dy) / L.dh;
+  if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) learnAt(v, fx, fy);
+});
+
 // Draws the watched corner whenever the capture delivers a NEW frame.
 // requestVideoFrameCallback fires once per decoded video frame (≤30/s here)
 // instead of every display refresh; older browsers fall back to rAF.
@@ -31,7 +49,12 @@ function paintLoop(v) {
     : (fn) => requestAnimationFrame(fn);
   const draw = () => {
     if (state.video !== v) return; // stream stopped or replaced: end this loop
-    if (v.videoWidth) {
+    if (v.videoWidth && state.buffLearning) {
+      // teaching a buff: show the buff strip (top-right) instead, big enough to click an icon
+      const L = learnView(v);
+      pv.clearRect(0, 0, pvc.width, pvc.height);
+      pv.drawImage(v, L.sx, L.sy, L.sw, L.sh, L.dx, L.dy, L.dw, L.dh);
+    } else if (v.videoWidth) {
       const { sx, sy, sw, sh } = searchRect(v.videoWidth, v.videoHeight);
       const W2 = pvc.width, H2 = pvc.height, k = Math.min(W2 / sw, H2 / sh); // fit, so the whole search area shows
       const dw = sw * k, dh = sh * k, dx = (W2 - dw) / 2, dy = (H2 - dh) / 2;
@@ -84,7 +107,7 @@ meter.onkeydown = (e) => {
 showTh();
 
 /* ---------- detection loop ---------- */
-let busy = false;
+let busy = false, ticks = 0;
 async function tick() {
   // grabFrame() can take longer than one interval; never run two checks at once
   if (busy) return;
@@ -94,6 +117,7 @@ async function tick() {
     const f = await grab();
     if (!f) return;
     res = analyse(f);
+    if (++ticks % 2 === 0) checkBuff(f); // buffs change slowly: once a second is plenty
     if (f.close) f.close();
   } finally {
     busy = false;
@@ -132,6 +156,7 @@ async function tick() {
 initTheme();
 initAlarm();
 initGuide();
+initBuff();
 const onStart = () => paintLoop(state.video);
 $('go').onclick = async () => {
   if (state.stream) return stop();

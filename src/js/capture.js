@@ -3,6 +3,7 @@ import { $, body, setState } from './dom.js';
 import { state } from './state.js';
 import { audio, stopAlarm } from './alarm.js';
 import { sayNote, setFrozen } from './guide.js';
+import { resetBuff } from './buff.js';
 import { INTERVAL } from './config.js';
 
 const pvc = $('pv');
@@ -104,6 +105,7 @@ export function stop() {
   state.video = null;
   stopAlarm(false);
   setFrozen(false);
+  resetBuff();
   pv.clearRect(0, 0, pvc.width, pvc.height);
   setState('idle');
   $('score').textContent = '--';
