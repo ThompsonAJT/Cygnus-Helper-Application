@@ -25,5 +25,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/lie-detector-alarm.html \
+          gh release create "$GITHUB_REF_NAME" dist/maple-monitor.html \
             --title "$GITHUB_REF_NAME" --generate-notes

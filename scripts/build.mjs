@@ -1,4 +1,4 @@
-// Bundles src/ into ONE self-contained HTML file: dist/lie-detector-alarm.html
+// Bundles src/ into ONE self-contained HTML file: dist/maple-monitor.html
 //
 //   npm run build        build once
 //   npm run dev          rebuild whenever src/ or custom/ changes
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
 const CUSTOM = join(ROOT, 'custom');
-const OUT = join(ROOT, 'dist', 'lie-detector-alarm.html');
+const OUT = join(ROOT, 'dist', 'maple-monitor.html');
 
 const MIME = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
