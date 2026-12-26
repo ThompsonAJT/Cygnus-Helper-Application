@@ -1,0 +1,7 @@
+# your own art (never committed) - see README
+custom/*
+!custom/README.md
+
+node_modules/
+dist/
+.DS_Store
