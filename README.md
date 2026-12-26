@@ -19,8 +19,8 @@ Flip on **Guide** (top right) and hover over anything for a quick explanation.
 Want to know when a buff wears off, like a potion that saves you from one fatal hit? Teach the app the buff once and it will give you a soft chime when that icon disappears from your buff bar (usually because you died), so you can use it again.
 
 1. Start watching, with the buff active in the game.
-2. Press the 🧪 button. The live view switches to your buff bar (top-right of the screen).
-3. Click the middle of the buff's icon.
+2. Press the 🧪 button. The live view switches to your buff bar (top-right of the screen), and a dashed square follows your cursor to show what it will remember.
+3. Click the buff's icon, or drag a box around it to choose the area yourself. Press the button again to cancel.
 
 The button turns green while the buff is there and orange once it has been gone for 3 seconds. You'll hear one soft two-note chime and a desktop notification (no alarm dialog), and another chime every minute until the buff is back. Hold the button for a second to make it forget the buff. The learned icon is remembered between sessions.
 

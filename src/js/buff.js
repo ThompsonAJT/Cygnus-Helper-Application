@@ -45,9 +45,9 @@ function sample(src) {
  * countdown number across their middle that changes every second, so the
  * middle would stop matching; the top strip stays the same.
  */
-function topStrip(img, cx, cy) {
-  const w = Math.round(0.8 * ICON), h = Math.round(0.3 * ICON);
-  const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - 0.47 * ICON);
+function topStrip(img, cx, cy, size = ICON) {
+  const w = Math.max(4, Math.round(0.8 * size)), h = Math.max(3, Math.round(0.3 * size));
+  const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - 0.47 * size);
   if (x0 < 0 || y0 < 0 || x0 + w > img.w || y0 + h > img.h) return null;
   const data = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++) {
@@ -69,7 +69,7 @@ export function startLearning() {
   }
   state.buffLearning = true;
   showState();
-  sayNote('Show me the buff', 'Your buff bar is in my window now. Click the middle of the buff icon you want me to keep an eye on.');
+  sayNote('Show me the buff', 'Your buff bar is in my window now. Click the buff you want me to keep an eye on, or drag a box around it. Press my button again to cancel.');
 }
 
 export function cancelLearning() {
@@ -78,14 +78,17 @@ export function cancelLearning() {
 }
 
 /**
- * Learns the icon under a click on the preview.
+ * Learns the icon the player picked on the preview.
  * @param {HTMLVideoElement|ImageBitmap} src current frame
- * @param {number} fx click position across the buff strip, 0–1
- * @param {number} fy click position down the buff strip, 0–1
+ * @param {number} fx centre of the icon across the buff strip, 0–1
+ * @param {number} fy centre of the icon down the buff strip, 0–1
+ * @param {number} [fsize] icon size as a fraction of the strip's width, when the player
+ *   dragged a box around it; a plain click uses the usual icon size
  */
-export function learnAt(src, fx, fy) {
+export function learnAt(src, fx, fy, fsize) {
   const img = sample(src);
-  const patch = img && topStrip(img, fx * img.w, fy * img.h);
+  const size = fsize ? Math.max(8, fsize * img.w) : ICON;
+  const patch = img && topStrip(img, fx * img.w, fy * img.h, size);
   if (!patch) {
     sayNote('A little closer to the middle', 'That spot is too close to the edge for me to read. Try clicking right in the middle of the icon.');
     return false;
