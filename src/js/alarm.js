@@ -2,7 +2,15 @@
 import { $, setState } from './dom.js';
 import { state } from './state.js';
 
-let ac = null, beepT = null, titleT = null, notif = null;
+let ac = null, titleT = null, notif = null;
+
+// Beeps are scheduled on the AudioContext clock instead of setInterval:
+// browsers throttle timers in background tabs (where this page usually is),
+// but audio scheduled ahead of time always plays on time.
+const BEEP_EVERY = 0.4; // seconds between beeps
+const LOOKAHEAD = 2;    // keep this many seconds of beeps queued
+let nextBeep = 0, pump = null;
+const queued = new Set();
 
 /** Creates/resumes the AudioContext. Must first run inside a user gesture. */
 export function audio() {
@@ -10,8 +18,8 @@ export function audio() {
   if (ac.state === 'suspended') ac.resume();
 }
 
-function beep() {
-  const t = ac.currentTime, g = ac.createGain(), o = ac.createOscillator();
+function beep(t) {
+  const g = ac.createGain(), o = ac.createOscillator();
   o.type = 'square';
   o.frequency.setValueAtTime(880, t);
   o.frequency.setValueAtTime(1320, t + 0.15);
@@ -20,6 +28,39 @@ function beep() {
   o.connect(g).connect(ac.destination);
   o.start(t);
   o.stop(t + 0.32);
+  queued.add(o);
+  o.onended = () => queued.delete(o);
+}
+
+/** Queues beeps up to LOOKAHEAD seconds ahead of the audio clock. */
+function topUp() {
+  if (!state.alarming) return;
+  nextBeep = Math.max(nextBeep, ac.currentTime);
+  while (nextBeep < ac.currentTime + LOOKAHEAD) {
+    beep(nextBeep);
+    nextBeep += BEEP_EVERY;
+  }
+}
+
+/** Worker timers keep running in background tabs; it just asks us to top up the queue. */
+function startPump() {
+  try {
+    const u = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'], { type: 'text/javascript' }));
+    pump = new Worker(u);
+    URL.revokeObjectURL(u);
+    pump.onmessage = topUp;
+  } catch (e) {
+    const id = setInterval(topUp, 500);
+    pump = { terminate: () => clearInterval(id) };
+  }
+}
+
+function silence() {
+  if (pump) pump.terminate();
+  pump = null;
+  for (const o of queued) { try { o.stop(); } catch (e) { /* already stopped */ } }
+  queued.clear();
+  nextBeep = 0;
 }
 
 export function startAlarm() {
@@ -27,8 +68,8 @@ export function startAlarm() {
   state.alarming = true;
   audio();
   setState('alarm');
-  beep();
-  beepT = setInterval(beep, 400);
+  topUp();
+  startPump();
   let f = 0;
   titleT = setInterval(() => { document.title = (f ^= 1) ? '⚠ LIE DETECTOR ⚠' : 'Lie Detector Alarm'; }, 500);
   if (!$('alarm').open) $('alarm').showModal();
@@ -45,7 +86,7 @@ export function stopAlarm(user) {
   if (!state.alarming) return;
   state.alarming = false;
   if (user) state.acked = true;
-  clearInterval(beepT);
+  silence();
   clearInterval(titleT);
   document.title = 'Lie Detector Alarm';
   if ($('alarm').open) $('alarm').close();
