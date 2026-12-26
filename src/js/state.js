@@ -13,16 +13,12 @@ export const state = {
   // detection
   hits: 0,
   lastSeen: 0,
-  lastTick: 0,
   lastSig: null,
   prevSig: null,
   sameFor: 0,
   frozen: false,
-  cur: null,
 
   // alarm
   alarming: false,
   acked: false,
 };
-
-export const hist = [];

@@ -13,12 +13,3 @@ export function store(key, value) {
 }
 
 export const setState = (s) => { body.dataset.state = s; };
-
-// Resolves a CSS custom property to a computed colour.
-const probe = document.createElement('i');
-probe.style.display = 'none';
-document.body.appendChild(probe);
-export const css = (name) => {
-  probe.style.color = `var(${name})`;
-  return getComputedStyle(probe).color;
-};

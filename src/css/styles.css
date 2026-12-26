@@ -1,9 +1,8 @@
 /*
-VOICE   cozy and playful, like a sticker on your desktop
-IDEA    a little floating gadget: pieces overlap and bob like UI bubbles in a cartoon town
-PICTURE the soft chart window with a wobbly pen line and a flag you drag
-COLOUR  day = cream, peach, sky blue, plum outline; night = deep violet sky, mint glow
-TYPE    Fredoka everywhere
+Cozy "sticker" look: thick dark-green outlines, chunky drop shadows, slight tilts.
+Colours come from one set of light-dark() variables, so both themes share every rule.
+Layout: the live-view window on top, with the start button and score bubble
+overlapping its bottom edge, and the helper popping up from the screen's bottom-left.
 */
 :root{color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
@@ -144,10 +143,10 @@ body.help .bub[data-help],body.help .go,body.help .talk,body.help .meter{animati
 .say b{display:block;color:var(--pen);font-size:16px;margin-bottom:3px}
 .helper.on .say{animation:pop .5s var(--spring)}
 @keyframes pop{from{scale:.7;opacity:0}}
-@media(max-width:560px){.helper img{width:140px}.say{font-size:14px;margin-bottom:30px}}
-@media(max-width:560px){.guide{right:76px}.guide .lbl{display:none}.guide{padding-left:4px}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(max-width:560px){
+  .helper img{width:140px}.say{font-size:14px;margin-bottom:30px}
+  .guide{right:76px;padding-left:4px}.guide .lbl{display:none}
   .dock{flex-wrap:wrap;margin-left:8px}.go{width:78px;height:78px}.keys{margin-left:0}
   .pal{width:50px}.score{font-size:32px}
   .meter{margin-left:96px}
