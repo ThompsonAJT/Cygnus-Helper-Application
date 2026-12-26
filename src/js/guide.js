@@ -3,14 +3,14 @@ import { $, body, store } from './dom.js';
 import { state } from './state.js';
 
 const HELP = {
-  go: ['Start watching', 'This is the big one! Chrome will ask what to share. Pick your MapleStory window so I can keep an eye on it while you grind. Click again when you\'re done for the day.'],
+  go: ['Start watching', 'This is the big one! Your browser will ask what to share. Pick your MapleStory window (or your entire screen) so I can keep an eye on it while you grind. Click again when you\'re done for the day.'],
   view: ['My little window', 'This is what I\'m looking at. I only watch the bottom-right corner, because that\'s where the Lie Detector always shows up. If your game isn\'t in here, you shared the wrong window.'],
   meter: ['The "uh oh" meter', 'This fills up when I spot the Lie Detector\'s gray box. Drag the flag to choose how full it has to get before I ring the alarm. 30% works well. Bump it up if I ever cry wolf.'],
   talk: ['How sure I am', 'Normal grinding sits around 0%, and the popup jumps way up. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
   cam: ['Watch through OBS', 'If your browser keeps showing an old frame when you tab away, use this. In OBS, add a Window Capture of MapleStory (capture method: Windows 10), make it fill the canvas, then click Start Virtual Camera. Press this and I\'ll watch that feed instead.'],
   test: ['Practice run', 'Plays the alarm for a couple of seconds. Better to find out it\'s too quiet now than after you\'ve missed a Lie Detector!'],
   vol: ['Volume', 'Turn it up if you play with headphones on, or down if it keeps scaring your roommates.'],
-  theme: ['Day or night', 'Pick whichever is easier on your eyes. Each one has its own background.'],
+  theme: ['Day or night', 'Pick whichever you like. Night mode dims the background, which is nicer when you play with the lights off.'],
   status: ['Status light', 'A quick way to check from across the room: green means I\'m watching, blinking red means go solve that Lie Detector!'],
   guide: ['Guide', 'Once you\'ve got the hang of things, flip this off and I\'ll stop popping in. You can always turn me back on.'],
 };

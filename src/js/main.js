@@ -47,13 +47,14 @@ const clampTh = (v) => Math.max(TH_MIN, Math.min(TH_MAX, v));
 function showTh() {
   $('tag').style.left = state.th + '%';
   $('tag').textContent = state.th + '%';
+  meter.setAttribute('aria-valuenow', state.th);
+  meter.setAttribute('aria-valuetext', `Alarm at ${state.th}% match`);
 }
 function setTh(v) {
   state.th = clampTh(v);
   store('ld_th', state.th);
   showTh();
 }
-showTh();
 const fromPointer = (e) => {
   const r = meter.getBoundingClientRect();
   setTh(Math.round((e.clientX - r.left) / r.width * 100));
@@ -63,10 +64,13 @@ meter.onpointerup = meter.onpointercancel = () => { meter.onpointermove = null; 
 meter.tabIndex = 0;
 meter.setAttribute('role', 'slider');
 meter.setAttribute('aria-label', 'Alarm threshold');
+meter.setAttribute('aria-valuemin', TH_MIN);
+meter.setAttribute('aria-valuemax', TH_MAX);
 meter.onkeydown = (e) => {
   const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
   if (k) { setTh(state.th + k); e.preventDefault(); }
 };
+showTh();
 
 /* ---------- detection loop ---------- */
 let busy = false;
