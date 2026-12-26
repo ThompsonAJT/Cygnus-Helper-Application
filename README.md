@@ -4,7 +4,7 @@
 
 A tiny browser tool that watches your MapleStory (GMS) screen and sounds an alarm when the **Lie Detector** bot-check popup appears, so you don't miss it when you're in the zone.
 
-It only *looks* at pixels you choose to share. It never touches the game client, never clicks or types, and never sends your screen anywhere — everything runs locally in your browser.
+It only *looks* at pixels you choose to share. It never touches the game client, never clicks or types, and never sends your screen anywhere — everything runs locally in your browser, and it works offline.
 
 ## Use it
 
@@ -76,4 +76,4 @@ The Lie Detector window always appears in the bottom-right corner as a large, fl
 
 ## License
 
-MIT — see [LICENSE](LICENSE). MapleStory is a trademark of NEXON; this project is not affiliated with or endorsed by NEXON. The background and guide art in this repo are original.
+MIT — see [LICENSE](LICENSE). MapleStory is a trademark of NEXON; this project is not affiliated with or endorsed by NEXON. The background and guide art in this repo are original. The Fredoka font is included under the SIL Open Font License (see `src/assets/fonts/OFL.txt`).
