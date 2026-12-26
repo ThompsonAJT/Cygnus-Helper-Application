@@ -66,3 +66,28 @@ test('threshold can be set with the keyboard and is remembered', async ({ page }
   await page.reload();
   await expect(page.locator('#tag')).toHaveText('35%');
 });
+
+test('alarm beeps steadily and goes silent the moment it is dismissed', async ({ page }) => {
+  await page.evaluate(() => {
+    window.__beeps = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      window.__beeps.push({ when, now: this.context.currentTime });
+      return start.call(this, when);
+    };
+  });
+  await page.click('#go');
+  await page.evaluate(() => { window.__popup = true; });
+  await expect(page.locator('#alarm')).toHaveAttribute('open', '', { timeout: 4000 });
+  await page.waitForTimeout(3000);
+
+  const beeps = await page.evaluate(() => window.__beeps.map((b) => b.when));
+  // queued ahead on the audio clock, evenly spaced 0.4 s apart
+  expect(beeps.length).toBeGreaterThanOrEqual(10);
+  for (let i = 1; i < beeps.length; i++) expect(beeps[i] - beeps[i - 1]).toBeCloseTo(0.4, 2);
+
+  await page.click('#ack');
+  const queuedAt = await page.evaluate(() => window.__beeps.length);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__beeps.length)).toBe(queuedAt);
+});
