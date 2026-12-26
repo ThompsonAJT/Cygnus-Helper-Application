@@ -53,7 +53,7 @@ body{color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-se
 [data-state=watch] .view canvas,[data-state=alarm] .view canvas{opacity:1}
 .view.stale canvas{filter:grayscale(1) brightness(.7)}
 .view.stale::after{content:"Feed frozen";position:absolute;inset:auto 12px 12px auto;background:var(--limit);color:#fff;border:2.5px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;font-size:13px}
-.nap{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .3s,scale .5s var(--spring)}
+.nap{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .3s,scale .5s var(--spring)}
 .nap svg{width:132px;height:auto;animation:bob 3s ease-in-out infinite}
 [data-state=watch] .nap,[data-state=alarm] .nap{opacity:0;scale:.6}
 @keyframes bob{50%{translate:0 -6px}}
@@ -106,7 +106,13 @@ body{color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-se
 .score small{font-size:.45em;color:var(--mute);margin-left:2px}
 [data-state=alarm] .score{color:var(--limit)}
 .keys{display:flex;gap:10px;margin-left:auto;margin-bottom:6px}
-.keys .bub:nth-child(1){rotate:4deg}.keys .bub:nth-child(2){rotate:-6deg}.keys .bub:nth-child(3){rotate:5deg}
+.keys .bub:nth-child(1){rotate:-4deg}.keys .bub:nth-child(2){rotate:4deg}.keys .bub:nth-child(3){rotate:-6deg}.keys .bub:nth-child(4){rotate:5deg}
+/* buff watcher button: grey = nothing taught, green = buff present, yellow = waiting for a click, orange = buff gone */
+[data-buff=ok] #buff{background:var(--ok)}
+[data-buff=learn] #buff{background:var(--sun);animation:hint 1.2s ease-in-out infinite}
+[data-buff=gone] #buff{background:var(--limit);color:#fff;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{translate:0 0}10%{translate:0 -4px}20%{translate:0 0}}
+[data-buff=learn] .view canvas{cursor:crosshair}
 [data-src=cam] #cam{background:var(--ok)}
 
 /* ---- popover + dialog ---- */

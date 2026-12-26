@@ -25,3 +25,23 @@ export const FROZEN_TICKS = 24;
 /** Allowed range for the threshold flag (percent). */
 export const TH_MIN = 10;
 export const TH_MAX = 80;
+
+/* ---------- buff watcher ---------- */
+
+/** Where buff icons live: the top-right strip of the screen (fractions of the frame). */
+export const BUFF_REGION = { x0: 0.55, y0: 0, x1: 1, y1: 0.2 };
+
+/** The frame is scaled to this width before matching, so icons are ~22 px. */
+export const BUFF_FRAME_W = 1040;
+
+/** A buff icon's size as a fraction of the frame width. */
+export const BUFF_ICON = 0.021;
+
+/** Match score (0–1) needed to count the buff as present. */
+export const BUFF_MATCH = 0.8;
+
+/** How long the buff must be missing before we chime (ms). */
+export const BUFF_GONE_MS = 3000;
+
+/** While it stays missing, chime again this often (ms). */
+export const BUFF_REMIND_MS = 60000;
