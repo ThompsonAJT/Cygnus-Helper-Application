@@ -131,3 +131,13 @@ test('double-clicking start opens only one capture', async ({ page }) => {
   expect(await page.evaluate(() => window.__opens)).toBe(1);
   await expect(page.locator('body')).toHaveAttribute('data-state', 'watch');
 });
+
+test('threshold slider reports its value to screen readers', async ({ page }) => {
+  const meter = page.getByRole('slider', { name: 'Alarm threshold' });
+  await expect(meter).toHaveAttribute('aria-valuenow', '30');
+  await expect(meter).toHaveAttribute('aria-valuemin', '10');
+  await expect(meter).toHaveAttribute('aria-valuemax', '80');
+  await meter.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(meter).toHaveAttribute('aria-valuenow', '29');
+});
