@@ -1,0 +1,102 @@
+// Entry point: wires the live preview, threshold meter and detection loop together.
+import { $, store } from './dom.js';
+import { state } from './state.js';
+import { CLEAR_MS, FROZEN_TICKS, HITS_NEEDED, TH_MAX, TH_MIN } from './config.js';
+import { analyse, regionRect } from './detect.js';
+import { initAlarm, startAlarm, stopAlarm } from './alarm.js';
+import { initGuide, setFrozen } from './guide.js';
+import { initTheme } from './theme.js';
+import { grab, start, stop } from './capture.js';
+
+$('vol').value = store('ld_vol') || 70;
+$('vol').oninput = (e) => store('ld_vol', e.target.value);
+
+/* ---------- live preview ---------- */
+const pvc = $('pv');
+const pv = pvc.getContext('2d');
+function fitPv() {
+  const d = devicePixelRatio || 1;
+  pvc.width = pvc.clientWidth * d;
+  pvc.height = pvc.clientHeight * d;
+}
+new ResizeObserver(fitPv).observe(pvc);
+
+// Redraws every frame while visible, separately from detection.
+function paint() {
+  const v = state.video;
+  if (v && v.videoWidth && !document.hidden) {
+    const { sx, sy, sw, sh } = regionRect(v.videoWidth, v.videoHeight);
+    const W2 = pvc.width, H2 = pvc.height, k = Math.max(W2 / sw, H2 / sh);
+    pv.drawImage(v, sx, sy, sw, sh, (W2 - sw * k) / 2, (H2 - sh * k) / 2, sw * k, sh * k);
+  }
+  requestAnimationFrame(paint);
+}
+requestAnimationFrame(paint);
+
+/* ---------- threshold meter ---------- */
+const meter = $('meter');
+const clampTh = (v) => Math.max(TH_MIN, Math.min(TH_MAX, v));
+function showTh() {
+  $('tag').style.left = state.th + '%';
+  $('tag').textContent = state.th + '%';
+}
+function setTh(v) {
+  state.th = clampTh(v);
+  store('ld_th', state.th);
+  showTh();
+}
+showTh();
+const fromPointer = (e) => {
+  const r = meter.getBoundingClientRect();
+  setTh(Math.round((e.clientX - r.left) / r.width * 100));
+};
+meter.onpointerdown = (e) => { meter.setPointerCapture(e.pointerId); fromPointer(e); meter.onpointermove = fromPointer; };
+meter.onpointerup = meter.onpointercancel = () => { meter.onpointermove = null; };
+meter.tabIndex = 0;
+meter.setAttribute('role', 'slider');
+meter.setAttribute('aria-label', 'Alarm threshold');
+meter.onkeydown = (e) => {
+  const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+  if (k) { setTh(state.th + k); e.preventDefault(); }
+};
+
+/* ---------- detection loop ---------- */
+async function tick() {
+  const f = await grab();
+  if (!f) return;
+  const res = analyse(f);
+  if (f.close) f.close();
+  if (res == null) return;
+  state.lastSig = res.sig;
+
+  const pct = Math.round(res.score * 100);
+  $('score').textContent = pct;
+  $('fill').style.width = `calc(${Math.min(100, pct)}% - 6px)`;
+
+  if (state.lastSig === state.prevSig) {
+    if (++state.sameFor === FROZEN_TICKS) setFrozen(true);
+  } else {
+    state.sameFor = 0;
+    if (state.frozen) setFrozen(false);
+  }
+  state.prevSig = state.lastSig;
+
+  if (pct >= state.th) {
+    state.hits++;
+    state.lastSeen = Date.now();
+    if (state.hits >= HITS_NEEDED && !state.acked) startAlarm();
+  } else {
+    state.hits = 0;
+    if (Date.now() - state.lastSeen > CLEAR_MS) {
+      state.acked = false;
+      if (state.alarming) stopAlarm(false);
+    }
+  }
+}
+
+/* ---------- wiring ---------- */
+initTheme();
+initAlarm();
+initGuide();
+$('go').onclick = () => (state.stream ? stop() : start('screen', tick));
+$('cam').onclick = () => { if (state.stream) stop(); start('cam', tick); };

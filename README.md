@@ -6,7 +6,7 @@ It only *looks* at pixels you choose to share. It never touches the game client,
 
 ## Use it
 
-1. Download [`lie-detector-alarm.html`](lie-detector-alarm.html) and open it in Chrome, Edge or Firefox.
+1. Build it (see below) and open `dist/lie-detector-alarm.html` in Chrome, Edge or Firefox. It's a single self-contained file, so you can send it to friends.
 2. Press the big ▶ button and share your MapleStory window (or your entire screen).
 3. Leave the tab open and go grind. When the popup shows up you'll get a beep, a desktop notification and a flashing tab.
 
@@ -19,6 +19,37 @@ Some browsers (notably Firefox on Windows) can't get fresh frames from a single 
 1. In OBS, add **Window Capture** → MapleStory, capture method **Windows 10 (1903 and up)**, and *Fit to screen*.
 2. Click **Start Virtual Camera**.
 3. In the app, press the 🎥 camera button instead of ▶.
+
+## Project layout
+
+```
+src/
+  index.html          markup
+  css/styles.css      all styling (light + dark themes)
+  js/
+    main.js           entry: preview, threshold meter, detection loop
+    capture.js        screen share / OBS camera input
+    detect.js         popup scoring (pure, testable)
+    alarm.js          beeps, notification, alarm dialog
+    guide.js          helper pop-up tips
+    theme.js          light/dark toggle
+    config.js         detection tunables
+  assets/             default art (original, MIT)
+custom/               your own art, git-ignored (see custom/README.md)
+scripts/build.mjs     bundles everything into one HTML file
+```
+
+## Build
+
+Requires Node 18+.
+
+```sh
+npm install
+npm run build   # -> dist/lie-detector-alarm.html
+npm run dev     # rebuild on every change
+```
+
+Want your own background or guide character? Drop `background.*` / `guide.*` into `custom/` and rebuild. That folder is git-ignored, so personal or copyrighted art never ends up in the repo.
 
 ## How it detects the popup
 
