@@ -4,7 +4,10 @@
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
-const APP = 'file://' + fileURLToPath(new URL('../../dist/lie-detector-alarm.html', import.meta.url));
+const APP = '/lie-detector-alarm.html'; // served by scripts/serve.mjs (see playwright.config.js)
+// The offline test opens the file directly: offline mode would also cut off the local server,
+// and a file:// page is how people actually run the downloaded app.
+const APP_FILE = 'file://' + fileURLToPath(new URL('../../dist/lie-detector-alarm.html', import.meta.url));
 
 const fakeShare = () => {
   navigator.mediaDevices.getDisplayMedia = async () => {
@@ -155,6 +158,7 @@ test('threshold slider reports its value to screen readers', async ({ page }) =>
 test('works fully offline: no network requests, font is built in', async ({ page, context }) => {
   const external = [];
   page.on('request', (r) => { if (/^https?:/.test(r.url())) external.push(r.url()); });
+  await page.goto(APP_FILE);
   await context.setOffline(true);
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
