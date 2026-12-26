@@ -37,11 +37,17 @@ export const BUFF_FRAME_W = 1040;
 /** A buff icon's size as a fraction of the frame width. */
 export const BUFF_ICON = 0.021;
 
-/** Match score (0–1) needed to count the buff as present. */
+/** Match score (0–1) needed to recognise the buff (when learning it, or when it comes back). */
 export const BUFF_MATCH = 0.8;
 
-/** How long the buff must be missing before we chime (ms). */
-export const BUFF_GONE_MS = 3000;
+/**
+ * Once recognised, the buff stays "present" down to this score. Skill effects and damage
+ * numbers often fly over the buff bar and dent the score; other icons score ≤ ~0.6.
+ */
+export const BUFF_KEEP = 0.7;
+
+/** How long the buff must be missing before we chime (ms). Long enough to ride out busy mobbing. */
+export const BUFF_GONE_MS = 6000;
 
 /** While it stays missing, chime again this often (ms). */
 export const BUFF_REMIND_MS = 60000;
