@@ -88,7 +88,7 @@ export function startAlarm() {
   topUp();
   startPump();
   let f = 0;
-  titleT = setInterval(() => { document.title = (f ^= 1) ? '⚠ LIE DETECTOR ⚠' : 'Lie Detector Alarm'; }, 500);
+  titleT = setInterval(() => { document.title = (f ^= 1) ? '⚠ LIE DETECTOR ⚠' : 'Maple Monitor'; }, 500);
   if (!$('alarm').open) $('alarm').showModal();
   try {
     if (Notification.permission === 'granted') {
@@ -105,7 +105,7 @@ export function stopAlarm(user) {
   if (user) state.acked = true;
   silence();
   clearInterval(titleT);
-  document.title = 'Lie Detector Alarm';
+  document.title = 'Maple Monitor';
   if ($('alarm').open) $('alarm').close();
   try { notif && notif.close(); } catch (e) { /* ignore */ }
   setState(state.stream ? 'watch' : 'idle');

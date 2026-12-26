@@ -1,6 +1,6 @@
 // Tiny static server for the end-to-end tests: serves dist/ on http://localhost:4173.
 //
-// The tests used to open dist/lie-detector-alarm.html as a file:// URL, but in
+// The tests used to open dist/maple-monitor.html as a file:// URL, but in
 // automated Chromium localStorage on file:// pages doesn't reliably survive a
 // reload (about 1 run in 5 lost saved settings), which made the "remembered
 // after reload" tests flaky. A real http origin keeps storage properly.
@@ -17,7 +17,7 @@ createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
   if (path.startsWith('..')) { res.writeHead(403).end(); return; }
   try {
-    const body = await readFile(join(DIST, path || 'lie-detector-alarm.html'));
+    const body = await readFile(join(DIST, path || 'maple-monitor.html'));
     res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }).end(body);
   } catch {
     res.writeHead(404).end('not found');

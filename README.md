@@ -1,14 +1,14 @@
-# Cygnus Helper — Lie Detector Alarm
+# Maple Monitor
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-A tiny browser tool that watches your MapleStory (GMS) screen and sounds an alarm when the **Lie Detector** bot-check popup appears, so you don't miss it when you're in the zone.
+A small browser tool that keeps an eye on your MapleStory (GMS) screen and gives you a heads-up when something needs you: an alarm when the **Lie Detector** check pops up, and a gentle chime when a buff you care about wears off. Handy when you're in the zone and stop watching the corners of the screen.
 
-It only *looks* at pixels you choose to share. It never touches the game client, never clicks or types, and never sends your screen anywhere — everything runs locally in your browser, and it works offline.
+**It is not a bot.** It only *looks* at the screen you choose to share and alerts *you*; you still do all the playing, including solving the Lie Detector yourself. It never touches the game client, never clicks or types, and never sends your screen anywhere — everything runs locally in your browser, and it works offline.
 
 ## Use it
 
-1. Download **`lie-detector-alarm.html`** from the [latest release](../../releases/latest) and open it in Chrome, Edge or Firefox. It's a single self-contained file, so you can send it to friends.
+1. Download **`maple-monitor.html`** from the [latest release](../../releases/latest) and open it in Chrome, Edge or Firefox. It's a single self-contained file, so you can send it to friends.
 2. Press the big ▶ button and share your MapleStory window (or your entire screen).
 3. Leave the tab open and go grind. When the popup shows up you'll get a beep, a desktop notification and a flashing tab.
 
@@ -61,7 +61,7 @@ Requires Node 18+.
 
 ```sh
 npm install
-npm run build   # -> dist/lie-detector-alarm.html
+npm run build   # -> dist/maple-monitor.html
 npm run dev     # rebuild on every change
 ```
 

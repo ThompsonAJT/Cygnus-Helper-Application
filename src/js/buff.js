@@ -57,7 +57,11 @@ function topStrip(img, cx, cy, size = ICON) {
   return { w, h, data };
 }
 
-function setBuff(s) { body.dataset.buff = s; }
+const BUFF_LABEL = { none: 'not set', learn: 'picking…', ok: 'active', gone: 'gone!' };
+function setBuff(s) {
+  body.dataset.buff = s;
+  $('buffState').textContent = BUFF_LABEL[s];
+}
 const showState = () => setBuff(state.buffLearning ? 'learn' : tpl ? (gone ? 'gone' : 'ok') : 'none');
 
 /* ---------- teaching ---------- */

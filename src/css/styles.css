@@ -102,7 +102,14 @@ body{color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-se
 [data-state=watch] .pal .shut{display:none}[data-state=watch] .pal .open{display:block}
 [data-state=alarm] .pal .shut,[data-state=alarm] .pal .open{display:none}[data-state=alarm] .pal .wide{display:block}
 [data-state=alarm] .pal{animation:wiggle .35s ease-in-out infinite}
-.score{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stats{display:grid;gap:4px}
+.stat>small{display:block;font-size:12px;font-weight:700;color:var(--mute);line-height:1.1;letter-spacing:.01em}
+.buffstat{display:flex;align-items:baseline;gap:6px;padding-top:4px;border-top:2px dashed var(--grid2)}
+.buffstat b{font-size:14px;line-height:1.1}
+[data-buff=ok] #buffState{color:var(--ok)}
+[data-buff=gone] #buffState{color:var(--limit)}
+[data-buff=learn] #buffState{color:var(--pen)}
+.score{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .score small{font-size:.45em;color:var(--mute);margin-left:2px}
 [data-state=alarm] .score{color:var(--limit)}
 .keys{display:flex;gap:10px;margin-left:auto;margin-bottom:6px}

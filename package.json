@@ -1,7 +1,7 @@
 {
   "name": "cygnus-helper-application",
   "version": "1.0.0",
-  "description": "Browser alarm for the MapleStory Lie Detector popup",
+  "description": "Maple Monitor: heads-up alerts for MapleStory (Lie Detector check, buffs wearing off)",
   "private": true,
   "type": "module",
   "scripts": {

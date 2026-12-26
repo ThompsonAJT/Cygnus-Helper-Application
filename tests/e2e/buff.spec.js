@@ -1,7 +1,7 @@
 // End-to-end: the buff watcher, using a fake screen share with a made-up buff bar.
 import { test, expect } from '@playwright/test';
 
-const APP = '/lie-detector-alarm.html'; // served by scripts/serve.mjs (see playwright.config.js)
+const APP = '/maple-monitor.html'; // served by scripts/serve.mjs (see playwright.config.js)
 const FW = 1280, FH = 720, ICON = 27, BAR_X = 900, BAR_Y = 20, STEP = 32;
 
 const fakeShare = ({ ICON, BAR_X, BAR_Y, STEP }) => {
@@ -75,6 +75,7 @@ test('teach a buff, lose it, get a gentle chime, get it back', async ({ page }) 
   expect(await page.evaluate(() => window.__squares)).toBe(0);             // not the loud alarm
   await expect(page.locator('#alarm')).not.toHaveAttribute('open', '');    // and no alarm dialog
   await expect(page.locator('#say')).toContainText('buff is gone');
+  await expect(page.locator('#buffState')).toHaveText('gone!');
 
   // you reuse it; it comes back in a different slot
   await page.evaluate(() => { window.__buffs = ['moon', 'bolt', 'sun', 'leaf']; });
