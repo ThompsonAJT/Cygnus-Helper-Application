@@ -72,7 +72,17 @@ Want your own background or guide character? Drop `background.*` / `guide.*` int
 
 ## How it detects the popup
 
-The Lie Detector window always appears in the bottom-right corner as a large, flat, light-grey panel — something normal gameplay almost never produces. Twice a second the app samples that corner and measures what fraction of pixels are light grey with almost no colour. Real popups scored 50–74% on test screenshots; normal gameplay stayed under 7%. The default trigger is 30%, and it must hold for two checks in a row so a single bright skill effect can't set it off.
+The Lie Detector window has a fixed layout: a light panel across the top (≈ RGB 239), a slightly darker grey panel below it (≈ RGB 205), and a row of sepia picture tiles. Twice a second the app downsamples the bottom-right of the screen and slides that layout over it at many positions and sizes (the popup moves and scales with the game's resolution and UI scale), scoring each candidate box:
+
+| Band | Looks for | Weight |
+| ---- | --------- | ------ |
+| top (8–32% down the box) | flat light grey | 35% |
+| middle (40–62%) | flat mid grey | 35% |
+| tile row (70–90%) | warm sepia/gold | 30% |
+
+Each band is checked column by column and only earns credit once most columns match, and a box with no tile row is halved. That is what separates the popup from other grey windows: menus such as the equipment window are nearly the same grey, but they don't fill both bands edge to edge or have the tile row. Summed-area tables make each candidate box O(1) per column, so the whole search takes a few milliseconds.
+
+On test screenshots the real popup scored 100% wherever it was placed (shifted, scaled 0.6–1.5×, or partly covered by a pet), an open equipment window at most 39%, and normal gameplay 0%. The default trigger is 50%, and it must hold for two checks in a row. The live view outlines the best match: dashed when unsure, solid orange when it's over the trigger.
 
 ## License
 
