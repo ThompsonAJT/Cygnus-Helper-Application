@@ -3,7 +3,7 @@
 import { $, body, store } from './dom.js';
 import { state } from './state.js';
 import {
-  BUFF_REGION, BUFF_FRAME_W, BUFF_ICON, BUFF_MATCH, BUFF_GONE_MS, BUFF_REMIND_MS,
+  BUFF_REGION, BUFF_FRAME_W, BUFF_ICON, BUFF_MATCH, BUFF_KEEP, BUFF_GONE_MS, BUFF_REMIND_MS,
 } from './config.js';
 import { matchTemplate, encodeTemplate, decodeTemplate } from './buffmatch.js';
 import { chime } from './alarm.js';
@@ -13,6 +13,8 @@ const ICON = Math.round(BUFF_ICON * BUFF_FRAME_W); // icon size in sample pixels
 
 let tpl = decodeTemplate(store('ld_buff') || ''); // the learned patch, if any
 let missingSince = 0, lastChime = 0, gone = false;
+let seen = false;   // recognised since it was learned / came back, so the looser BUFF_KEEP applies
+let lastScore = 0;  // shown next to "active"
 
 const work = document.createElement('canvas');
 const wx = work.getContext('2d', { willReadFrequently: true });
@@ -60,9 +62,25 @@ function topStrip(img, cx, cy, size = ICON) {
 const BUFF_LABEL = { none: 'not set', learn: 'picking…', ok: 'active', gone: 'gone!' };
 function setBuff(s) {
   body.dataset.buff = s;
-  $('buffState').textContent = BUFF_LABEL[s];
+  // while watching, show how well the icon matches so it's easy to see if tracking is shaky
+  $('buffState').textContent = s === 'ok' && seen && state.stream
+    ? `active · ${Math.round(lastScore * 100)}%`
+    : BUFF_LABEL[s];
 }
 const showState = () => setBuff(state.buffLearning ? 'learn' : tpl ? (gone ? 'gone' : 'ok') : 'none');
+
+/** Best score of the new template anywhere else on the bar (the learned icon itself blanked out). */
+function lookalike(img, cx, cy, size) {
+  const d = new Uint8ClampedArray(img.d);
+  const r = Math.ceil(size * 0.75);
+  for (let y = Math.max(0, Math.floor(cy - r)); y < Math.min(img.h, cy + r); y++) {
+    for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(img.w, cx + r); x++) {
+      const i = (y * img.w + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = 0;
+    }
+  }
+  return matchTemplate(d, img.w, img.h, tpl).score;
+}
 
 /* ---------- teaching ---------- */
 
@@ -102,9 +120,14 @@ export function learnAt(src, fx, fy, fsize) {
   state.buffLearning = false;
   missingSince = 0;
   gone = false;
+  seen = false;
   lastChime = 0;
   showState();
-  sayNote('Got it!', 'I\'ll watch that buff. If it disappears for a few seconds I\'ll give you a soft chime. Hold my button to make me forget it.');
+  if (lookalike(img, fx * img.w, fy * img.h, size) >= BUFF_KEEP) {
+    sayNote('That one looks like another icon', 'I can see something very similar elsewhere on your buff bar, so I might mix them up. Try dragging a tight box around just the buff you want.');
+  } else {
+    sayNote('Got it!', 'I\'ll watch that buff. If it\'s gone for a few seconds I\'ll give you a soft chime. Hold my button to make me forget it.');
+  }
   return true;
 }
 
@@ -124,7 +147,9 @@ export function checkBuff(src) {
   if (!tpl || state.buffLearning) return;
   const img = sample(src);
   if (!img) return;
-  const present = matchTemplate(img.d, img.w, img.h, tpl).score >= BUFF_MATCH;
+  lastScore = matchTemplate(img.d, img.w, img.h, tpl).score;
+  const present = lastScore >= (seen ? BUFF_KEEP : BUFF_MATCH);
+  if (lastScore >= BUFF_MATCH) seen = true;
   const now = Date.now();
   if (present) {
     if (gone) sayNote('Buff\'s back', 'I can see your buff again. Back to grinding!');
@@ -133,7 +158,10 @@ export function checkBuff(src) {
     lastChime = 0;
   } else {
     if (!missingSince) missingSince = now;
-    if (now - missingSince >= BUFF_GONE_MS) gone = true; // the button turns orange right away
+    if (now - missingSince >= BUFF_GONE_MS) {
+      gone = true;  // the button turns orange right away
+      seen = false; // once it has really been gone, it has to come back clearly (BUFF_MATCH)
+    }
     // ...but hold the chime while the Lie Detector alarm is going; that matters more
     if (gone && !state.alarming && (!lastChime || now - lastChime >= BUFF_REMIND_MS)) {
       chime();
@@ -151,6 +179,7 @@ export function checkBuff(src) {
 export function resetBuff() {
   state.buffLearning = false;
   missingSince = 0;
+  seen = false;
   gone = false;
   lastChime = 0;
   showState();
