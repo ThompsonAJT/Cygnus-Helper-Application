@@ -21,17 +21,25 @@ function fitPv() {
 }
 new ResizeObserver(fitPv).observe(pvc);
 
-// Redraws every frame while visible, separately from detection.
-function paint() {
-  const v = state.video;
-  if (v && v.videoWidth && !document.hidden) {
-    const { sx, sy, sw, sh } = regionRect(v.videoWidth, v.videoHeight);
-    const W2 = pvc.width, H2 = pvc.height, k = Math.max(W2 / sw, H2 / sh);
-    pv.drawImage(v, sx, sy, sw, sh, (W2 - sw * k) / 2, (H2 - sh * k) / 2, sw * k, sh * k);
-  }
-  requestAnimationFrame(paint);
+// Draws the watched corner whenever the capture delivers a NEW frame.
+// requestVideoFrameCallback fires once per decoded video frame (≤30/s here)
+// instead of every display refresh; older browsers fall back to rAF.
+// The loop only runs while a stream is active and pauses on its own when the tab is hidden.
+function paintLoop(v) {
+  const next = v.requestVideoFrameCallback
+    ? (fn) => v.requestVideoFrameCallback(fn)
+    : (fn) => requestAnimationFrame(fn);
+  const draw = () => {
+    if (state.video !== v) return; // stream stopped or replaced: end this loop
+    if (v.videoWidth) {
+      const { sx, sy, sw, sh } = regionRect(v.videoWidth, v.videoHeight);
+      const W2 = pvc.width, H2 = pvc.height, k = Math.max(W2 / sw, H2 / sh);
+      pv.drawImage(v, sx, sy, sw, sh, (W2 - sw * k) / 2, (H2 - sh * k) / 2, sw * k, sh * k);
+    }
+    next(draw);
+  };
+  next(draw);
 }
-requestAnimationFrame(paint);
 
 /* ---------- threshold meter ---------- */
 const meter = $('meter');
@@ -61,11 +69,20 @@ meter.onkeydown = (e) => {
 };
 
 /* ---------- detection loop ---------- */
+let busy = false;
 async function tick() {
-  const f = await grab();
-  if (!f) return;
-  const res = analyse(f);
-  if (f.close) f.close();
+  // grabFrame() can take longer than one interval; never run two checks at once
+  if (busy) return;
+  busy = true;
+  let res = null;
+  try {
+    const f = await grab();
+    if (!f) return;
+    res = analyse(f);
+    if (f.close) f.close();
+  } finally {
+    busy = false;
+  }
   if (res == null) return;
   state.lastSig = res.sig;
 
@@ -98,5 +115,12 @@ async function tick() {
 initTheme();
 initAlarm();
 initGuide();
-$('go').onclick = () => (state.stream ? stop() : start('screen', tick));
-$('cam').onclick = () => { if (state.stream) stop(); start('cam', tick); };
+const onStart = () => paintLoop(state.video);
+$('go').onclick = async () => {
+  if (state.stream) return stop();
+  if (await start('screen', tick)) onStart();
+};
+$('cam').onclick = async () => {
+  if (state.stream) stop();
+  if (await start('cam', tick)) onStart();
+};

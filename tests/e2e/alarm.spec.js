@@ -91,3 +91,43 @@ test('alarm beeps steadily and goes silent the moment it is dismissed', async ({
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => window.__beeps.length)).toBe(queuedAt);
 });
+
+test('preview only redraws while watching', async ({ page }) => {
+  await page.evaluate(() => {
+    window.__draws = 0;
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (...a) {
+      if (this.canvas.id === 'pv') window.__draws++;
+      return draw.apply(this, a);
+    };
+  });
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.__draws)).toBe(0); // idle: no work
+
+  await page.click('#go');
+  await page.waitForTimeout(1500);
+  const watching = await page.evaluate(() => window.__draws);
+  expect(watching).toBeGreaterThan(10);   // live preview is running
+  expect(watching).toBeLessThan(60);      // ~one draw per video frame (20 fps fake), not per display refresh
+
+  await page.click('#go');
+  const stoppedAt = await page.evaluate(() => window.__draws);
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.__draws)).toBe(stoppedAt);
+});
+
+test('double-clicking start opens only one capture', async ({ page }) => {
+  await page.evaluate(() => {
+    window.__opens = 0;
+    const real = navigator.mediaDevices.getDisplayMedia;
+    navigator.mediaDevices.getDisplayMedia = async (...a) => {
+      window.__opens++;
+      await new Promise((r) => setTimeout(r, 300)); // user picking a window
+      return real(...a);
+    };
+  });
+  await page.dblclick('#go');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__opens)).toBe(1);
+  await expect(page.locator('body')).toHaveAttribute('data-state', 'watch');
+});

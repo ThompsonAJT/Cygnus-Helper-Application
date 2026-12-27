@@ -6,6 +6,7 @@ import { sayNote, setFrozen } from './guide.js';
 import { INTERVAL } from './config.js';
 
 const pvc = $('pv');
+let starting = false; // a share prompt is open; ignore extra clicks
 const pv = pvc.getContext('2d');
 
 /** Latest frame: ImageBitmap via ImageCapture where supported, else the <video>. */
@@ -21,6 +22,7 @@ function timer(onTick) {
   try {
     const u = URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${INTERVAL})`], { type: 'text/javascript' }));
     state.worker = new Worker(u);
+    URL.revokeObjectURL(u);
     state.worker.onmessage = onTick;
   } catch (e) {
     const id = setInterval(onTick, INTERVAL);
@@ -44,7 +46,14 @@ async function openCamera() {
   return stream;
 }
 
+/** @returns {Promise<boolean>} true once watching has started */
 export async function start(src, onTick) {
+  if (starting || state.stream) return false;
+  starting = true;
+  try { return await open(src, onTick); } finally { starting = false; }
+}
+
+async function open(src, onTick) {
   audio();
   try { if (Notification.permission === 'default') Notification.requestPermission(); } catch (e) { /* ignore */ }
   try {
@@ -53,7 +62,7 @@ export async function start(src, onTick) {
       : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
   } catch (e) {
     if (src === 'cam') sayNote('Camera blocked', 'I couldn\'t open the OBS camera. Allow camera access in the address bar, and make sure OBS has the Virtual Camera running.');
-    return;
+    return false;
   }
   body.dataset.src = src || 'screen';
   const track = state.stream.getVideoTracks()[0];
@@ -81,6 +90,7 @@ export async function start(src, onTick) {
   setState('watch');
   $('go').setAttribute('aria-label', 'Stop watching');
   $('go').title = 'Stop';
+  return true;
 }
 
 export function stop() {
