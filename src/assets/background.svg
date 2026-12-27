@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9f5c6"/><stop offset=".45" stop-color="#9fd27a"/><stop offset="1" stop-color="#3f7a3a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".05" r=".7">
+      <stop offset="0" stop-color="#fff7d1" stop-opacity=".95"/><stop offset=".5" stop-color="#fff7d1" stop-opacity=".25"/><stop offset="1" stop-color="#fff7d1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stalk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f6b2c"/><stop offset=".45" stop-color="#6fb54a"/><stop offset="1" stop-color="#2a5f28"/>
+    </linearGradient>
+    <g id="leaf"><path d="M0 0c18-22 52-24 70-6-20 20-52 22-70 6Z" fill="#7cc45a" stroke="#2e5a2b" stroke-width="3"/><path d="M4 -1c20-6 40-6 60-4" stroke="#2e5a2b" stroke-width="2" fill="none"/></g>
+    <g id="mote"><circle r="5" fill="#fff8c8" opacity=".85"/><circle r="12" fill="#fff8c8" opacity=".18"/></g>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <!-- light rays -->
+  <g fill="#fffbe0" opacity=".16">
+    <path d="M760 0h90L1120 1000H950Z"/><path d="M640 0h60L560 1000H430Z"/><path d="M900 0h40L1380 1000h-110Z"/>
+  </g>
+  <!-- far hills -->
+  <path d="M0 700C200 610 360 640 520 690s330-80 520-60 360 90 560 40V1000H0Z" fill="#6aa94f" opacity=".7"/>
+  <!-- stalks -->
+  <g stroke="#234f22" stroke-width="5">
+    <path d="M170 1000C150 760 230 560 190 300S230 40 210 -20h70C300 60 260 280 300 460s-40 380-30 540Z" fill="url(#stalk)"/>
+    <path d="M1330 1000c-20-220 60-420 20-640s40-260 30-380h80c10 160-60 230-20 420s-40 400-20 600Z" fill="url(#stalk)"/>
+    <path d="M760 1000C740 820 800 680 780 520s20-300 10-540h60c10 180-20 260 0 420s-40 480-20 600Z" fill="url(#stalk)" opacity=".55"/>
+  </g>
+  <g>
+    <use href="#leaf" transform="translate(280 380) rotate(-20)"/><use href="#leaf" transform="translate(200 620) rotate(200)"/>
+    <use href="#leaf" transform="translate(290 160) rotate(-35) scale(.8)"/><use href="#leaf" transform="translate(1410 300) rotate(-15)"/>
+    <use href="#leaf" transform="translate(1340 560) rotate(195)"/><use href="#leaf" transform="translate(1420 760) rotate(-25) scale(.9)"/>
+    <use href="#leaf" transform="translate(840 400) rotate(-30) scale(.7)" opacity=".6"/>
+  </g>
+  <!-- near ground -->
+  <path d="M0 850c180-60 380-40 560 0s400 40 600-10 300-30 440 0V1000H0Z" fill="#3d7a35"/>
+  <path d="M0 920c240-40 520-30 760 10s520 20 840-20V1000H0Z" fill="#2c5f28"/>
+  <!-- light motes -->
+  <g>
+    <use href="#mote" x="420" y="260"/><use href="#mote" x="560" y="480"/><use href="#mote" x="980" y="200"/><use href="#mote" x="1120" y="420"/>
+    <use href="#mote" x="680" y="700"/><use href="#mote" x="1240" y="640"/><use href="#mote" x="380" y="760"/><use href="#mote" x="1500" y="160"/>
+    <use href="#mote" x="90" y="180"/><use href="#mote" x="1010" y="760"/>
+  </g>
+</svg>

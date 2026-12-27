@@ -1,0 +1,15 @@
+{
+  "name": "cygnus-helper-application",
+  "version": "1.0.0",
+  "description": "Browser alarm for the MapleStory Lie Detector popup",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  },
+  "license": "MIT"
+}

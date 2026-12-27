@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280">
+  <!-- "Sprout": an original cloud-sprite guide -->
+  <g stroke="#2e4a2b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 62c-4-22 6-40 24-48 0 20-8 36-24 48Z" fill="#7cc45a" stroke-width="5"/>
+    <path d="M150 62c-2-18-16-30-34-30 4 18 16 28 34 30Z" fill="#9fdc72" stroke-width="5"/>
+    <path d="M150 62v18" stroke-width="5" fill="none"/>
+    <path d="M70 246c-36 0-56-26-50-56 6-28 34-42 58-36 4-40 36-70 76-70 36 0 64 24 72 56 30-6 60 16 62 48 2 34-24 58-56 58Z" fill="#ffffff" stroke-width="7"/>
+    <path d="M96 238c40 8 90 8 130-2" stroke="#d7ecc4" stroke-width="8" fill="none"/>
+  </g>
+  <ellipse cx="96" cy="196" rx="15" ry="9" fill="#f6b58a" opacity=".7"/>
+  <ellipse cx="210" cy="196" rx="15" ry="9" fill="#f6b58a" opacity=".7"/>
+  <g fill="#2e4a2b">
+    <ellipse cx="122" cy="170" rx="9" ry="12"/><ellipse cx="184" cy="170" rx="9" ry="12"/>
+    <circle cx="125" cy="165" r="3" fill="#fff"/><circle cx="187" cy="165" r="3" fill="#fff"/>
+  </g>
+  <path d="M140 196q13 12 26 0" fill="none" stroke="#2e4a2b" stroke-width="6" stroke-linecap="round"/>
+</svg>
