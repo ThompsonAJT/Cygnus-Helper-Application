@@ -14,6 +14,18 @@ It only *looks* at pixels you choose to share. It never touches the game client,
 
 Flip on **Guide** (top right) and hover over anything for a quick explanation.
 
+### Buff watcher (gentle)
+
+Want to know when a buff wears off, like a potion that saves you from one fatal hit? Teach the app the buff once and it will give you a soft chime when that icon disappears from your buff bar (usually because you died), so you can use it again.
+
+1. Start watching, with the buff active in the game.
+2. Press the 🧪 button. The live view switches to your buff bar (top-right of the screen), and a dashed square follows your cursor to show what it will remember.
+3. Click the buff's icon, or drag a box around it to choose the area yourself. Press the button again to cancel.
+
+The button turns green while the buff is there and orange once it has been gone for 3 seconds. You'll hear one soft two-note chime and a desktop notification (no alarm dialog), and another chime every minute until the buff is back. Hold the button for a second to make it forget the buff. The learned icon is remembered between sessions.
+
+It looks for the icon anywhere in the buff bar, so it doesn't matter when icons shuffle around as other buffs come and go. It only remembers the top strip of the icon, because many buffs draw a countdown number across their middle that changes every second.
+
 ### Tabbing away from a fullscreen game?
 
 Some browsers (notably Firefox on Windows) can't get fresh frames from a single covered or fullscreen game window. If the preview freezes, the app will warn you. The reliable fix is to route the game through OBS:
@@ -33,6 +45,8 @@ src/
     capture.js        screen share / OBS camera input
     detect.js         popup scoring (pure, testable)
     alarm.js          beeps, notification, alarm dialog
+    buff.js           buff watcher: teaching, checking, gentle chime
+    buffmatch.js      buff icon matching (pure, testable)
     guide.js          helper pop-up tips
     theme.js          light/dark toggle
     config.js         detection tunables
@@ -58,7 +72,7 @@ npm test          # unit tests for the popup scoring (Node's built-in test runne
 npm run test:e2e  # builds, then drives the real page in Chromium with a fake screen share
 ```
 
-The end-to-end tests feed the page a synthetic "game" and check that it stays quiet during normal play, alarms when a popup-like panel appears, warns about a frozen feed, and remembers the threshold. CI runs both on every pull request.
+The end-to-end tests feed the page a synthetic "game" and check that it stays quiet during normal play, alarms when a popup-like panel appears, warns about a frozen feed, remembers the threshold, and that the buff watcher learns an icon, chimes softly when it disappears, ignores a reshuffled buff bar and forgets on a long press. CI runs both on every pull request.
 
 ### Releasing
 

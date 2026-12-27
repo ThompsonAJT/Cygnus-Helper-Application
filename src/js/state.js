@@ -20,6 +20,9 @@ export const state = {
   box: null, // where the best popup match is, in preview fractions
   boxScore: 0,
 
+  // buff watcher
+  buffLearning: false, // waiting for the player to click a buff icon in the preview
+
   // alarm
   alarming: false,
   acked: false,

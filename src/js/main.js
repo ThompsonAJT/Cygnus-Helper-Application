@@ -1,12 +1,13 @@
 // Entry point: wires the live preview, threshold meter and detection loop together.
 import { $, store } from './dom.js';
 import { state } from './state.js';
-import { CLEAR_MS, FROZEN_TICKS, HITS_NEEDED, TH_MAX, TH_MIN } from './config.js';
+import { BUFF_ICON, CLEAR_MS, FROZEN_TICKS, HITS_NEEDED, TH_MAX, TH_MIN } from './config.js';
 import { analyse, searchRect } from './detect.js';
 import { initAlarm, startAlarm, stopAlarm } from './alarm.js';
 import { initGuide, setFrozen } from './guide.js';
 import { initTheme } from './theme.js';
 import { grab, start, stop } from './capture.js';
+import { buffRect, checkBuff, initBuff, learnAt } from './buff.js';
 
 $('vol').value = store('ld_vol') || 70;
 $('vol').oninput = (e) => store('ld_vol', e.target.value);
@@ -21,6 +22,78 @@ function fitPv() {
 }
 new ResizeObserver(fitPv).observe(pvc);
 
+/** Where the buff strip is drawn on the preview while teaching a buff (canvas pixels). */
+function learnView(v) {
+  const { sx, sy, sw, sh } = buffRect(v.videoWidth, v.videoHeight);
+  const W2 = pvc.width, H2 = pvc.height, k = Math.min(W2 / sw, H2 / sh);
+  return { sx, sy, sw, sh, dx: (W2 - sw * k) / 2, dy: (H2 - sh * k) / 2, dw: sw * k, dh: sh * k };
+}
+
+// Picking a buff on the preview: a square follows the cursor to show what will be
+// remembered; click to take it, or drag a box around the icon to choose the area yourself.
+const pick = { hover: null, drag: null };
+const toCanvas = (e) => {
+  const r = pvc.getBoundingClientRect(), d = pvc.width / r.width;
+  return { x: (e.clientX - r.left) * d, y: (e.clientY - r.top) * d };
+};
+pvc.addEventListener('pointermove', (e) => {
+  if (!state.buffLearning) return;
+  pick.hover = toCanvas(e);
+  if (pick.drag) { pick.drag.x1 = pick.hover.x; pick.drag.y1 = pick.hover.y; }
+});
+pvc.addEventListener('pointerleave', () => { pick.hover = null; });
+pvc.addEventListener('pointerdown', (e) => {
+  if (!state.buffLearning) return;
+  pvc.setPointerCapture(e.pointerId);
+  const p = toCanvas(e);
+  pick.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+});
+pvc.addEventListener('pointerup', (e) => {
+  const v = state.video, g = pick.drag;
+  pick.drag = null;
+  if (!state.buffLearning || !g || !v || !v.videoWidth) return;
+  const p = toCanvas(e), L = learnView(v), d = devicePixelRatio || 1;
+  g.x1 = p.x; g.y1 = p.y;
+  const w = Math.abs(g.x1 - g.x0), h = Math.abs(g.y1 - g.y0);
+  if (w < 8 * d && h < 8 * d) {
+    // a click: the usual icon-sized square around the cursor
+    const fx = (p.x - L.dx) / L.dw, fy = (p.y - L.dy) / L.dh;
+    if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) learnAt(v, fx, fy);
+  } else {
+    // a drag: the box the player drew
+    const cx = (g.x0 + g.x1) / 2, cy = (g.y0 + g.y1) / 2;
+    learnAt(v, (cx - L.dx) / L.dw, (cy - L.dy) / L.dh, Math.max(w, h) / L.dw);
+  }
+});
+
+/** Draws the picking hints over the buff strip. */
+function drawPickHints(v, L) {
+  const d = devicePixelRatio || 1;
+  pv.save();
+  pv.lineWidth = 2.5 * d;
+  pv.strokeStyle = '#ffd66b';
+  pv.setLineDash([6 * d, 4 * d]);
+  if (pick.drag) {
+    const g = pick.drag;
+    pv.strokeRect(Math.min(g.x0, g.x1), Math.min(g.y0, g.y1), Math.abs(g.x1 - g.x0), Math.abs(g.y1 - g.y0));
+  } else if (pick.hover) {
+    const s = BUFF_ICON * v.videoWidth * (L.dw / L.sw); // one icon, in canvas pixels
+    pv.strokeRect(pick.hover.x - s / 2, pick.hover.y - s / 2, s, s);
+  }
+  pv.setLineDash([]);
+  const label = 'Click your buff, or drag a box around it';
+  pv.font = `700 ${13 * d}px Fredoka, system-ui, sans-serif`;
+  const tw = pv.measureText(label).width, pad = 8 * d, bh = 24 * d;
+  pv.fillStyle = 'rgba(20, 34, 25, 0.82)';
+  pv.beginPath();
+  pv.roundRect(10 * d, pvc.height - bh - 10 * d, tw + pad * 2, bh, bh / 2);
+  pv.fill();
+  pv.fillStyle = '#fff';
+  pv.textBaseline = 'middle';
+  pv.fillText(label, 10 * d + pad, pvc.height - 10 * d - bh / 2);
+  pv.restore();
+}
+
 // Draws the watched corner whenever the capture delivers a NEW frame.
 // requestVideoFrameCallback fires once per decoded video frame (≤30/s here)
 // instead of every display refresh; older browsers fall back to rAF.
@@ -31,7 +104,13 @@ function paintLoop(v) {
     : (fn) => requestAnimationFrame(fn);
   const draw = () => {
     if (state.video !== v) return; // stream stopped or replaced: end this loop
-    if (v.videoWidth) {
+    if (v.videoWidth && state.buffLearning) {
+      // teaching a buff: show the buff strip (top-right) instead, big enough to click an icon
+      const L = learnView(v);
+      pv.clearRect(0, 0, pvc.width, pvc.height);
+      pv.drawImage(v, L.sx, L.sy, L.sw, L.sh, L.dx, L.dy, L.dw, L.dh);
+      drawPickHints(v, L);
+    } else if (v.videoWidth) {
       const { sx, sy, sw, sh } = searchRect(v.videoWidth, v.videoHeight);
       const W2 = pvc.width, H2 = pvc.height, k = Math.min(W2 / sw, H2 / sh); // fit, so the whole search area shows
       const dw = sw * k, dh = sh * k, dx = (W2 - dw) / 2, dy = (H2 - dh) / 2;
@@ -84,7 +163,7 @@ meter.onkeydown = (e) => {
 showTh();
 
 /* ---------- detection loop ---------- */
-let busy = false;
+let busy = false, ticks = 0;
 async function tick() {
   // grabFrame() can take longer than one interval; never run two checks at once
   if (busy) return;
@@ -94,6 +173,7 @@ async function tick() {
     const f = await grab();
     if (!f) return;
     res = analyse(f);
+    if (++ticks % 2 === 0) checkBuff(f); // buffs change slowly: once a second is plenty
     if (f.close) f.close();
   } finally {
     busy = false;
@@ -132,6 +212,7 @@ async function tick() {
 initTheme();
 initAlarm();
 initGuide();
+initBuff();
 const onStart = () => paintLoop(state.video);
 $('go').onclick = async () => {
   if (state.stream) return stop();

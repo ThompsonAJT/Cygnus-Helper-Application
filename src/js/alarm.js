@@ -32,6 +32,23 @@ function beep(t) {
   o.onended = () => queued.delete(o);
 }
 
+/** A soft, friendly two-note chime for gentle alerts (e.g. a buff wore off). */
+export function chime() {
+  audio();
+  const t = ac.currentTime, vol = $('vol').value / 100 * 0.3;
+  [[659, 0], [523, 0.22]].forEach(([freq, at]) => {
+    const g = ac.createGain(), o = ac.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, t + at);
+    g.gain.setValueAtTime(0.0001, t + at);
+    g.gain.exponentialRampToValueAtTime(vol, t + at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.5);
+    o.connect(g).connect(ac.destination);
+    o.start(t + at);
+    o.stop(t + at + 0.55);
+  });
+}
+
 /** Queues beeps up to LOOKAHEAD seconds ahead of the audio clock. */
 function topUp() {
   if (!state.alarming) return;
