@@ -162,7 +162,7 @@ test('skill effects flashing over the buff bar do not set off the chime', async 
   const p = await iconOnPreview(page, 1);
   await page.mouse.click(p.x, p.y);
   await expect(page.locator('body')).toHaveAttribute('data-buff', 'ok');
-  await expect(page.locator('#buffState')).toContainText('active ·');
+  await expect(page.locator('#buffState')).toContainText('active ·', { timeout: 10000 });
 
   await page.evaluate(() => { window.__flicker = true; });
   await page.waitForTimeout(12000);

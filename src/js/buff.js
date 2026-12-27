@@ -120,7 +120,8 @@ export function learnAt(src, fx, fy, fsize) {
   state.buffLearning = false;
   missingSince = 0;
   gone = false;
-  seen = false;
+  seen = true;    // it was just picked from the current frame, so it's clearly there
+  lastScore = 1;  // and matches itself perfectly; the next check refreshes the score
   lastChime = 0;
   showState();
   if (lookalike(img, fx * img.w, fy * img.h, size) >= BUFF_KEEP) {
