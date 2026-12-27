@@ -1,12 +1,14 @@
 # Cygnus Helper — Lie Detector Alarm
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
 A tiny browser tool that watches your MapleStory (GMS) screen and sounds an alarm when the **Lie Detector** bot-check popup appears, so you don't miss it when you're in the zone.
 
 It only *looks* at pixels you choose to share. It never touches the game client, never clicks or types, and never sends your screen anywhere — everything runs locally in your browser.
 
 ## Use it
 
-1. Build it (see below) and open `dist/lie-detector-alarm.html` in Chrome, Edge or Firefox. It's a single self-contained file, so you can send it to friends.
+1. Download **`lie-detector-alarm.html`** from the [latest release](../../releases/latest) and open it in Chrome, Edge or Firefox. It's a single self-contained file, so you can send it to friends.
 2. Press the big ▶ button and share your MapleStory window (or your entire screen).
 3. Leave the tab open and go grind. When the popup shows up you'll get a beep, a desktop notification and a flashing tab.
 
@@ -47,6 +49,23 @@ Requires Node 18+.
 npm install
 npm run build   # -> dist/lie-detector-alarm.html
 npm run dev     # rebuild on every change
+```
+
+### Tests
+
+```sh
+npm test          # unit tests for the popup scoring (Node's built-in test runner)
+npm run test:e2e  # builds, then drives the real page in Chromium with a fake screen share
+```
+
+The end-to-end tests feed the page a synthetic "game" and check that it stays quiet during normal play, alarms when a popup-like panel appears, warns about a frozen feed, and remembers the threshold. CI runs both on every pull request.
+
+### Releasing
+
+Push a version tag and GitHub Actions builds the file and attaches it to a release:
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
 ```
 
 Want your own background or guide character? Drop `background.*` / `guide.*` into `custom/` and rebuild. That folder is git-ignored, so personal or copyrighted art never ends up in the repo.
