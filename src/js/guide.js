@@ -4,9 +4,9 @@ import { state } from './state.js';
 
 const HELP = {
   go: ['Start watching', 'This is the big one! Your browser will ask what to share. Pick your MapleStory window (or your entire screen) so I can keep an eye on it while you grind. Click again when you\'re done for the day.'],
-  view: ['My little window', 'This is what I\'m looking at. I only watch the bottom-right corner, because that\'s where the Lie Detector always shows up. If your game isn\'t in here, you shared the wrong window.'],
-  meter: ['The "uh oh" meter', 'This fills up when I spot the Lie Detector\'s gray box. Drag the flag to choose how full it has to get before I ring the alarm. 30% works well. Bump it up if I ever cry wolf.'],
-  talk: ['How sure I am', 'Normal grinding sits around 0%, and the popup jumps way up. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
+  view: ['My little window', 'This is what I\'m looking at: the bottom-right of your screen, where the Lie Detector shows up. When I spot something popup-shaped I outline it: dashed if I\'m unsure, solid orange when I\'m sure. If your game isn\'t in here, you shared the wrong window.'],
+  meter: ['The "uh oh" meter', 'This fills up as the corner starts to look like the Lie Detector popup. Drag the flag to choose how full it has to get before I ring the alarm. 50% works well. Bump it up if I ever cry wolf.'],
+  talk: ['How sure I am', 'Normal grinding and open menus stay low, and the real popup jumps to 80% or more. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
   cam: ['Watch through OBS', 'If your browser keeps showing an old frame when you tab away, use this. In OBS, add a Window Capture of MapleStory (capture method: Windows 10), make it fill the canvas, then click Start Virtual Camera. Press this and I\'ll watch that feed instead.'],
   test: ['Practice run', 'Plays the alarm for a couple of seconds. Better to find out it\'s too quiet now than after you\'ve missed a Lie Detector!'],
   vol: ['Volume', 'Turn it up if you play with headphones on, or down if it keeps scaring your roommates.'],

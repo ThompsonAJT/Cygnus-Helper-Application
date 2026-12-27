@@ -12,6 +12,7 @@ const fakeShare = () => {
     c.width = 1280; c.height = 720;
     const x = c.getContext('2d');
     window.__popup = false;
+    window.__menu = false;
     window.__moving = true;
     let t = 0;
     setInterval(() => {
@@ -22,8 +23,17 @@ const fakeShare = () => {
       }
       if (window.__popup) {
         x.fillStyle = '#2b2f36'; x.fillRect(840, 340, 420, 360);
-        x.fillStyle = '#ececec'; x.fillRect(856, 372, 388, 130);
-        x.fillStyle = '#d5d8dc'; x.fillRect(856, 502, 388, 180);
+        x.fillStyle = '#ececec'; x.fillRect(856, 356, 388, 120);
+        x.fillStyle = '#d5d8dc'; x.fillRect(856, 476, 388, 210);
+        x.fillStyle = '#be965a';
+        for (const tx of [935, 1065, 1195]) x.fillRect(tx - 50, 580, 100, 75);
+      }
+      if (window.__menu) {
+        // a light-grey side panel plus a busy item grid, like an equipment window
+        x.fillStyle = '#dfe1e3'; x.fillRect(850, 350, 170, 330);
+        for (let gx = 1030; gx < 1260; gx += 44) for (let gy = 350; gy < 680; gy += 44) {
+          x.fillStyle = `hsl(${(gx + gy) % 360} 60% 50%)`; x.fillRect(gx, gy, 40, 40);
+        }
       }
     }, 50);
     return c.captureStream(20);
@@ -44,7 +54,7 @@ test('stays quiet during normal play and alarms when the popup appears', async (
 
   await page.evaluate(() => { window.__popup = true; });
   await expect(page.locator('#alarm')).toHaveAttribute('open', '', { timeout: 4000 });
-  expect(Number(await page.textContent('#score'))).toBeGreaterThan(30);
+  expect(Number(await page.textContent('#score'))).toBeGreaterThanOrEqual(80);
 
   await page.click('#ack');
   await expect(page.locator('#alarm')).not.toHaveAttribute('open', '');
@@ -62,9 +72,9 @@ test('warns when the feed freezes and recovers when it moves again', async ({ pa
 test('threshold can be set with the keyboard and is remembered', async ({ page }) => {
   await page.focus('#meter');
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#tag')).toHaveText('35%');
+  await expect(page.locator('#tag')).toHaveText('55%');
   await page.reload();
-  await expect(page.locator('#tag')).toHaveText('35%');
+  await expect(page.locator('#tag')).toHaveText('55%');
 });
 
 test('alarm beeps steadily and goes silent the moment it is dismissed', async ({ page }) => {
@@ -134,12 +144,12 @@ test('double-clicking start opens only one capture', async ({ page }) => {
 
 test('threshold slider reports its value to screen readers', async ({ page }) => {
   const meter = page.getByRole('slider', { name: 'Alarm threshold' });
-  await expect(meter).toHaveAttribute('aria-valuenow', '30');
+  await expect(meter).toHaveAttribute('aria-valuenow', '50');
   await expect(meter).toHaveAttribute('aria-valuemin', '10');
   await expect(meter).toHaveAttribute('aria-valuemax', '80');
   await meter.focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(meter).toHaveAttribute('aria-valuenow', '29');
+  await expect(meter).toHaveAttribute('aria-valuenow', '49');
 });
 
 test('works fully offline: no network requests, font is built in', async ({ page, context }) => {
@@ -151,4 +161,12 @@ test('works fully offline: no network requests, font is built in', async ({ page
   expect(await page.evaluate(() => document.fonts.check('700 16px Fredoka'))).toBe(true);
   expect(await page.evaluate(() => document.fonts.check('500 16px Fredoka'))).toBe(true);
   expect(external).toEqual([]);
+});
+
+test('an open grey menu in the corner does not set off the alarm', async ({ page }) => {
+  await page.click('#go');
+  await page.evaluate(() => { window.__menu = true; });
+  await page.waitForTimeout(2500);
+  expect(Number(await page.textContent('#score'))).toBeLessThan(30);
+  await expect(page.locator('#alarm')).not.toHaveAttribute('open', '');
 });

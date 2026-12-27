@@ -2,7 +2,7 @@
 import { $, store } from './dom.js';
 import { state } from './state.js';
 import { CLEAR_MS, FROZEN_TICKS, HITS_NEEDED, TH_MAX, TH_MIN } from './config.js';
-import { analyse, regionRect } from './detect.js';
+import { analyse, searchRect } from './detect.js';
 import { initAlarm, startAlarm, stopAlarm } from './alarm.js';
 import { initGuide, setFrozen } from './guide.js';
 import { initTheme } from './theme.js';
@@ -32,9 +32,20 @@ function paintLoop(v) {
   const draw = () => {
     if (state.video !== v) return; // stream stopped or replaced: end this loop
     if (v.videoWidth) {
-      const { sx, sy, sw, sh } = regionRect(v.videoWidth, v.videoHeight);
-      const W2 = pvc.width, H2 = pvc.height, k = Math.max(W2 / sw, H2 / sh);
-      pv.drawImage(v, sx, sy, sw, sh, (W2 - sw * k) / 2, (H2 - sh * k) / 2, sw * k, sh * k);
+      const { sx, sy, sw, sh } = searchRect(v.videoWidth, v.videoHeight);
+      const W2 = pvc.width, H2 = pvc.height, k = Math.min(W2 / sw, H2 / sh); // fit, so the whole search area shows
+      const dw = sw * k, dh = sh * k, dx = (W2 - dw) / 2, dy = (H2 - dh) / 2;
+      pv.clearRect(0, 0, W2, H2);
+      pv.drawImage(v, sx, sy, sw, sh, dx, dy, dw, dh);
+      // outline the best popup match once it looks plausible
+      if (state.box && state.boxScore >= 0.3) {
+        const b = state.box, d = devicePixelRatio || 1;
+        pv.lineWidth = 3 * d;
+        pv.strokeStyle = state.boxScore * 100 >= state.th ? '#ff7a45' : '#ffd66b';
+        pv.setLineDash(state.boxScore * 100 >= state.th ? [] : [8 * d, 6 * d]);
+        pv.strokeRect(dx + b.x * dw, dy + b.y * dh, b.w * dw, b.h * dh);
+        pv.setLineDash([]);
+      }
     }
     next(draw);
   };
@@ -52,7 +63,7 @@ function showTh() {
 }
 function setTh(v) {
   state.th = clampTh(v);
-  store('ld_th', state.th);
+  store('ld_th2', state.th);
   showTh();
 }
 const fromPointer = (e) => {
@@ -89,6 +100,8 @@ async function tick() {
   }
   if (res == null) return;
   state.lastSig = res.sig;
+  state.box = res.box;
+  state.boxScore = res.score;
 
   const pct = Math.round(res.score * 100);
   $('score').textContent = pct;

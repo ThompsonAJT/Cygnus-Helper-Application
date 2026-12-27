@@ -1,10 +1,14 @@
 // Tunables for detection. Region values are fractions of the captured frame.
 
-/** Where the Lie Detector popup appears (bottom-right of the game window). */
-export const REGION = { x0: 0.665, y0: 0.49, x1: 0.98, y1: 0.96 };
+/**
+ * Area searched for the Lie Detector popup, as fractions of the captured frame.
+ * The popup sits bottom-right, but its exact spot and size depend on the game's
+ * resolution and UI scale, so we search a generous chunk of the screen.
+ */
+export const SEARCH = { x0: 0.35, y0: 0.2, x1: 1, y1: 1 };
 
-/** The region is downscaled to this width before analysis. */
-export const SAMPLE_W = 160;
+/** The search area is downscaled to this width before analysis. */
+export const SAMPLE_W = 240;
 
 /** Milliseconds between detection checks. */
 export const INTERVAL = 500;
