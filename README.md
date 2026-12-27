@@ -50,7 +50,7 @@ src/
     guide.js          helper pop-up tips
     theme.js          light/dark toggle
     config.js         detection tunables
-  assets/             default art (original, MIT)
+  assets/             artwork (used with permission, see assets/CREDITS.md) and the Fredoka font
 custom/               your own art, git-ignored (see custom/README.md)
 scripts/build.mjs     bundles everything into one HTML file
 ```
@@ -82,7 +82,7 @@ Push a version tag and GitHub Actions builds the file and attaches it to a relea
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-Want your own background or guide character? Drop `background.*` / `guide.*` into `custom/` and rebuild. That folder is git-ignored, so personal or copyrighted art never ends up in the repo.
+Want a different background or guide character in your own build? Drop `background.*` / `guide.*` into `custom/` and rebuild; those override the defaults. That folder is git-ignored, so your own art stays on your machine.
 
 ## How it detects the popup
 
@@ -100,4 +100,4 @@ On test screenshots the real popup scored 100% wherever it was placed (shifted, 
 
 ## License
 
-MIT — see [LICENSE](LICENSE). MapleStory is a trademark of NEXON; this project is not affiliated with or endorsed by NEXON. The background and guide art in this repo are original. The Fredoka font is included under the SIL Open Font License (see `src/assets/fonts/OFL.txt`).
+MIT — see [LICENSE](LICENSE). The **code** is MIT licensed. The **artwork** (the Ellinia background and the Cygnus guide) is not: it's used with permission and credited in [`src/assets/CREDITS.md`](src/assets/CREDITS.md), so please don't reuse it elsewhere. MapleStory and Cygnus are © NEXON; this project is not affiliated with or endorsed by NEXON. The Fredoka font is included under the SIL Open Font License (see `src/assets/fonts/OFL.txt`).
