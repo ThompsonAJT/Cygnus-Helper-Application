@@ -141,3 +141,14 @@ test('threshold slider reports its value to screen readers', async ({ page }) =>
   await page.keyboard.press('ArrowLeft');
   await expect(meter).toHaveAttribute('aria-valuenow', '29');
 });
+
+test('works fully offline: no network requests, font is built in', async ({ page, context }) => {
+  const external = [];
+  page.on('request', (r) => { if (/^https?:/.test(r.url())) external.push(r.url()); });
+  await context.setOffline(true);
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('700 16px Fredoka'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('500 16px Fredoka'))).toBe(true);
+  expect(external).toEqual([]);
+});

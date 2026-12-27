@@ -41,9 +41,14 @@ async function resolveAsset(rel) {
 export async function buildOnce({ minify = true } = {}) {
   let html = await readFile(join(SRC, 'index.html'), 'utf8');
 
-  // 1. inline stylesheets
+  // 1. inline stylesheets, and the files they reference with url() (fonts)
   for (const [tag, href] of [...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">/g)]) {
-    const css = await readFile(join(SRC, href), 'utf8');
+    let css = await readFile(join(SRC, href), 'utf8');
+    for (const [ref, rel] of [...css.matchAll(/url\("([^"]+)"\)/g)]) {
+      if (rel.startsWith('data:') || /^https?:/.test(rel)) continue;
+      const uri = await dataUri(join(SRC, dirname(href), rel));
+      css = css.replace(ref, () => `url("${uri}")`);
+    }
     html = html.replace(tag, () => `<style>\n${css}</style>`);
   }
 

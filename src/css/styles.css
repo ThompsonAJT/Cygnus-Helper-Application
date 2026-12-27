@@ -4,6 +4,9 @@ Colours come from one set of light-dark() variables, so both themes share every 
 Layout: the live-view window on top, with the start button and score bubble
 overlapping its bottom edge, and the helper popping up from the screen's bottom-left.
 */
+/* Fredoka (SIL OFL 1.1, see assets/fonts/OFL.txt): only the two weights the UI uses, latin subset */
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url("../assets/fonts/fredoka-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url("../assets/fonts/fredoka-latin-700-normal.woff2") format("woff2")}
 :root{color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}
 :root{
