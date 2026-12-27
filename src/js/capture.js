@@ -1,5 +1,5 @@
 // Getting frames: screen share (getDisplayMedia) or a camera such as OBS Virtual Camera.
-import { $, body, setState } from './dom.js';
+import { $, body, setState, store } from './dom.js';
 import { state } from './state.js';
 import { audio, stopAlarm } from './alarm.js';
 import { sayNote, setFrozen } from './guide.js';
@@ -31,19 +31,46 @@ function timer(onTick) {
   }
 }
 
+/** A virtual camera that carries the game: OBS's, or one whose name says it's virtual. */
+const isVirtual = (d) => /obs|virtual/i.test(d.label);
+const stopAll = (s) => s && s.getTracks().forEach((t) => t.stop());
+const NO_OBS = 'No OBS camera found';
+
+/**
+ * Opens OBS Virtual Camera, never a regular webcam. Returns null (after explaining)
+ * when no virtual camera is available.
+ */
 async function openCamera() {
   const want = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
-  let stream = await navigator.mediaDevices.getUserMedia({ video: want, audio: false });
-  // Device labels are only readable after permission; switch to OBS if it isn't the one we got.
-  const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-  const obs = cams.find((d) => /obs/i.test(d.label));
-  const got = stream.getVideoTracks()[0].getSettings().deviceId;
-  if (obs && obs.deviceId !== got) {
-    stream.getTracks().forEach((t) => t.stop());
-    stream = await navigator.mediaDevices.getUserMedia({ video: { ...want, deviceId: { exact: obs.deviceId } }, audio: false });
-  } else if (!obs) {
-    sayNote('No OBS camera found', 'I opened your regular webcam instead. Start OBS, click "Start Virtual Camera", then press my camera button again.');
+  const open = (deviceId) => navigator.mediaDevices.getUserMedia({ video: { ...want, deviceId: { exact: deviceId } }, audio: false });
+
+  // The camera that worked last time, if it's still there.
+  const saved = store('ld_cam');
+  if (saved) {
+    try {
+      const s = await open(saved);
+      if (isVirtual({ label: s.getVideoTracks()[0].label })) return s;
+      stopAll(s);
+    } catch (e) { /* gone or blocked: look again below */ }
   }
+
+  // Device names are only readable after permission, so ask once with any camera.
+  // (Firefox lets you pick a camera in this prompt: picking OBS here is fine too.)
+  let stream = await navigator.mediaDevices.getUserMedia({ video: want, audio: false });
+  const current = stream.getVideoTracks()[0];
+  if (isVirtual({ label: current.label })) {
+    store('ld_cam', current.getSettings().deviceId);
+    return stream;
+  }
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+  const obs = cams.find((d) => /obs/i.test(d.label)) || cams.find(isVirtual);
+  stopAll(stream); // never watch the regular webcam
+  if (!obs) {
+    sayNote(NO_OBS, 'I didn\'t start your webcam. In OBS, click "Start Virtual Camera", then press my camera button again. In Firefox you can also pick "OBS Virtual Camera" in the camera prompt.');
+    return null;
+  }
+  stream = await open(obs.deviceId);
+  store('ld_cam', obs.deviceId);
   return stream;
 }
 
@@ -61,6 +88,7 @@ async function open(src, onTick) {
     state.stream = src === 'cam'
       ? await openCamera()
       : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
+    if (!state.stream) return false; // no OBS camera: openCamera already explained
   } catch (e) {
     if (src === 'cam') sayNote('Camera blocked', 'I couldn\'t open the OBS camera. Allow camera access in the address bar, and make sure OBS has the Virtual Camera running.');
     return false;

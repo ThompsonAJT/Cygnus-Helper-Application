@@ -23,6 +23,10 @@ const fakeShare = ({ ICON, BAR_X, BAR_Y, STEP }) => {
       window.__buffs.forEach((name, i) => {
         x.save(); x.translate(BAR_X + i * STEP, BAR_Y); icons[name](); x.restore();
       });
+      // a skill effect flashing over the buff bar: covered for 1.5 s out of every 2.5 s
+      if (window.__flicker && (Date.now() % 2500) < 1500) {
+        x.fillStyle = '#fff6c0'; x.fillRect(BAR_X - 10, BAR_Y - 6, STEP * 4 + 20, ICON + 12);
+      }
     }, 50);
     return c.captureStream(20);
   };
@@ -70,7 +74,7 @@ test('teach a buff, lose it, get a gentle chime, get it back', async ({ page }) 
 
   // the buff wears off (you died)
   await page.evaluate(() => { window.__buffs = ['sun', 'moon', 'bolt']; });
-  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 7000 });
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 11000 });
   expect(await page.evaluate(() => window.__sines)).toBeGreaterThan(0);    // soft chime
   expect(await page.evaluate(() => window.__squares)).toBe(0);             // not the loud alarm
   await expect(page.locator('#alarm')).not.toHaveAttribute('open', '');    // and no alarm dialog
@@ -129,9 +133,9 @@ test('during a Lie Detector alarm the buff shows as gone but the chime waits', a
 
   await page.click('#test'); // loud alarm for 2.5 s
   await page.evaluate(() => { window.__buffs = ['sun', 'moon']; });
-  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 6000 });
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 11000 });
   // the gentle chime comes once the alarm is over
-  await expect.poll(() => page.evaluate(() => window.__sines), { timeout: 6000 }).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.__sines), { timeout: 11000 }).toBeGreaterThan(0);
 });
 
 test('you can drag a box around the buff instead of clicking', async ({ page }) => {
@@ -148,5 +152,20 @@ test('you can drag a box around the buff instead of clicking', async ({ page }) 
   await expect(page.locator('body')).toHaveAttribute('data-buff', 'ok');
 
   await page.evaluate(() => { window.__buffs = ['sun', 'leaf', 'moon']; });
-  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 7000 });
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'gone', { timeout: 11000 });
+});
+
+test('skill effects flashing over the buff bar do not set off the chime', async ({ page }) => {
+  await startWatching(page);
+  await page.click('#buff');
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'learn');
+  const p = await iconOnPreview(page, 1);
+  await page.mouse.click(p.x, p.y);
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'ok');
+  await expect(page.locator('#buffState')).toContainText('active ·', { timeout: 10000 });
+
+  await page.evaluate(() => { window.__flicker = true; });
+  await page.waitForTimeout(12000);
+  await expect(page.locator('body')).toHaveAttribute('data-buff', 'ok');
+  expect(await page.evaluate(() => window.__sines)).toBe(0);
 });
