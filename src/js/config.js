@@ -21,5 +21,3 @@ export const FROZEN_TICKS = 24;
 /** Allowed range for the threshold flag (percent). */
 export const TH_MIN = 10;
 export const TH_MAX = 80;
-
-export const HISTORY = 150;
