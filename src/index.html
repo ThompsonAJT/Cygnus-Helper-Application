@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lie Detector Alarm</title>
+<title>Maple Monitor</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ld_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -12,7 +12,7 @@
 
 <div class="gadget">
   <div class="screen">
-    <div class="name" data-help="status"><span class="led"></span>Lie Detector</div>
+    <div class="name" data-help="status"><span class="led"></span>Maple Monitor</div>
     <label class="guide" data-help="guide"><span class="lbl">Guide</span><input type="checkbox" id="guideSw" role="switch" aria-label="Show tips on hover"><span class="sw"></span></label>
     <button class="bub theme" id="theme" data-help="theme" aria-label="Toggle light or dark mode" >
       <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
@@ -33,13 +33,16 @@
       <svg class="play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
       <svg class="stopi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>
     </button>
-    <div class="talk" data-help="talk">
+    <div class="talk">
       <svg class="pal" viewBox="0 0 74 54" aria-hidden="true"><path d="M18 46a12 12 0 0 1-1-24 15 15 0 0 1 28-6 11 11 0 0 1 16 9 10.5 10.5 0 0 1-2 21Z" fill="#fff" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="38" r="3" fill="#f6b58a" opacity=".8"/><circle cx="50" cy="38" r="3" fill="#f6b58a" opacity=".8"/>
         <g class="shut"><path d="M27 32q3 3 6 0M41 32q3 3 6 0" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/></g>
         <g class="open"><circle class="eye" cx="30" cy="31" r="3"/><circle class="eye" cx="44" cy="31" r="3"/><path d="M34 37q3 2 6 0" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/></g>
         <g class="wide"><circle cx="30" cy="30" r="4.5" fill="#fff" stroke="var(--line)" stroke-width="2.2"/><circle class="eye" cx="30" cy="30" r="2"/><circle cx="44" cy="30" r="4.5" fill="#fff" stroke="var(--line)" stroke-width="2.2"/><circle class="eye" cx="44" cy="30" r="2"/><ellipse cx="37" cy="40" rx="3" ry="3.6" fill="var(--line)"/></g>
       </svg>
-      <div class="score" aria-live="polite"><span id="score">--</span><small>%</small></div>
+      <div class="stats">
+        <div class="stat" data-help="talk"><small>Lie Detector</small><div class="score" aria-live="polite"><span id="score">--</span><small>%</small></div></div>
+        <div class="stat buffstat" data-help="buff"><small>Buff</small><b id="buffState">not set</b></div>
+      </div>
     </div>
     <div class="keys">
       <button class="bub" id="buff" aria-label="Watch a buff: click to teach, hold to forget" data-help="buff">

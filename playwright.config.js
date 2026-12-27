@@ -11,7 +11,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node scripts/serve.mjs',
-    url: 'http://localhost:4173/lie-detector-alarm.html',
+    url: 'http://localhost:4173/maple-monitor.html',
     reuseExistingServer: !process.env.CI,
   },
   reporter: process.env.CI ? 'github' : 'list',

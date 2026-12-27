@@ -6,13 +6,13 @@ const HELP = {
   go: ['Start watching', 'This is the big one! Your browser will ask what to share. Pick your MapleStory window (or your entire screen) so I can keep an eye on it while you grind. Click again when you\'re done for the day.'],
   view: ['My little window', 'This is what I\'m looking at: the bottom-right of your screen, where the Lie Detector shows up. When I spot something popup-shaped I outline it: dashed if I\'m unsure, solid orange when I\'m sure. If your game isn\'t in here, you shared the wrong window.'],
   meter: ['The "uh oh" meter', 'This fills up as the corner starts to look like the Lie Detector popup. Drag the flag to choose how full it has to get before I ring the alarm. 50% works well. Bump it up if I ever cry wolf.'],
-  talk: ['How sure I am', 'Normal grinding and open menus stay low, and the real popup jumps to 80% or more. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
+  talk: ['Lie Detector check', 'Normal grinding and open menus stay low, and the real popup jumps to 80% or more. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
   cam: ['Watch through OBS', 'If your browser keeps showing an old frame when you tab away, use this. In OBS, add a Window Capture of MapleStory (capture method: Windows 10), make it fill the canvas, then click Start Virtual Camera. Press this and I\'ll watch that feed instead.'],
   buff: ['Buff watcher', 'Teach me a buff to keep an eye on, like a potion that saves you from one fatal hit. Start watching, press this, then click the buff\'s icon in my window. If it disappears for a few seconds, usually because you died, I\'ll give you a soft chime so you can use it again. Hold this button to make me forget the buff.'],
   test: ['Practice run', 'Plays the alarm for a couple of seconds. Better to find out it\'s too quiet now than after you\'ve missed a Lie Detector!'],
   vol: ['Volume', 'Turn it up if you play with headphones on, or down if it keeps scaring your roommates.'],
   theme: ['Day or night', 'Pick whichever you like. Night mode dims the background, which is nicer when you play with the lights off.'],
-  status: ['Status light', 'A quick way to check from across the room: green means I\'m watching, blinking red means go solve that Lie Detector!'],
+  status: ['Maple Monitor', 'I keep an eye on your game and give you a heads-up when something needs you: a Lie Detector check, or a buff that wore off. I only look at the screen you share. I never click, type or touch the game; you do all the playing. The light is green while I\'m watching and blinks red when something needs you.'],
   guide: ['Guide', 'Once you\'ve got the hang of things, flip this off and I\'ll stop popping in. You can always turn me back on.'],
 };
 

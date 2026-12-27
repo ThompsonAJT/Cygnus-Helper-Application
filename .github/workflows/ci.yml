@@ -26,5 +26,5 @@ jobs:
       - name: Upload built file
         uses: actions/upload-artifact@v4
         with:
-          name: lie-detector-alarm
-          path: dist/lie-detector-alarm.html
+          name: maple-monitor
+          path: dist/maple-monitor.html
