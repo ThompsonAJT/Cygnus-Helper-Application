@@ -103,7 +103,19 @@ body{color:var(--ink);font:500 16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-se
 [data-state=alarm] .pal .shut,[data-state=alarm] .pal .open{display:none}[data-state=alarm] .pal .wide{display:block}
 [data-state=alarm] .pal{animation:wiggle .35s ease-in-out infinite}
 .stats{display:grid;gap:4px}
-.stat>small{display:block;font-size:12px;font-weight:700;color:var(--mute);line-height:1.1;letter-spacing:.01em}
+.stat small:not(.score small){font-size:12px;font-weight:700;color:var(--mute);line-height:1.1;letter-spacing:.01em}
+.stat-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* small on/off switches for each watcher */
+.mini{position:relative;display:inline-flex;flex:none;cursor:pointer;margin-left:auto}
+.mini input{position:absolute;opacity:0;pointer-events:none}
+.mini span{width:34px;height:20px;border-radius:999px;background:var(--grid2);border:2.5px solid var(--line);position:relative;transition:background .3s}
+.mini span::after{content:"";position:absolute;top:1px;left:1px;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:translate .4s var(--spring)}
+.mini input:checked+span{background:var(--ok)}
+.mini input:checked+span::after{translate:14px 0}
+.mini input:focus-visible+span{outline:3px solid var(--pen);outline-offset:2px}
+/* a watcher that's switched off fades back */
+[data-ld=off] .stat:first-child .score,[data-ld=off] .meter{opacity:.4}
+[data-buff=off] #buffState{color:var(--mute)}
 .buffstat{display:flex;align-items:baseline;gap:6px;padding-top:4px;border-top:2px dashed var(--grid2)}
 .buffstat b{font-size:14px;line-height:1.1}
 [data-buff=ok] #buffState{color:var(--ok)}

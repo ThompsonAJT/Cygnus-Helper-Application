@@ -40,8 +40,14 @@
         <g class="wide"><circle cx="30" cy="30" r="4.5" fill="#fff" stroke="var(--line)" stroke-width="2.2"/><circle class="eye" cx="30" cy="30" r="2"/><circle cx="44" cy="30" r="4.5" fill="#fff" stroke="var(--line)" stroke-width="2.2"/><circle class="eye" cx="44" cy="30" r="2"/><ellipse cx="37" cy="40" rx="3" ry="3.6" fill="var(--line)"/></g>
       </svg>
       <div class="stats">
-        <div class="stat" data-help="talk"><small>Lie Detector</small><div class="score" aria-live="polite"><span id="score">--</span><small>%</small></div></div>
-        <div class="stat buffstat" data-help="buff"><small>Buff</small><b id="buffState">not set</b></div>
+        <div class="stat" data-help="talk">
+          <div class="stat-h"><small>Lie Detector</small><label class="mini" data-help="ldOn"><input type="checkbox" id="ldOn" role="switch" aria-label="Lie Detector alerts on or off"><span></span></label></div>
+          <div class="score" aria-live="polite"><span id="score">--</span><small>%</small></div>
+        </div>
+        <div class="stat buffstat" data-help="buff">
+          <small>Buff</small><b id="buffState">not set</b>
+          <label class="mini" data-help="buffOn"><input type="checkbox" id="buffOn" role="switch" aria-label="Buff watcher on or off"><span></span></label>
+        </div>
       </div>
     </div>
     <div class="keys">

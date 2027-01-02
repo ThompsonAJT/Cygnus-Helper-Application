@@ -26,6 +26,10 @@ The button turns green while the buff is there and orange once it has been gone 
 
 It looks for the icon anywhere in the buff bar, so it doesn't matter when icons shuffle around as other buffs come and go. It only remembers the top strip of the icon, because many buffs draw a countdown number across their middle that changes every second.
 
+### Turning watchers on and off
+
+Each watcher has its own switch in the status bubble next to the play button: one for the **Lie Detector** and one for the **buff**. Switch the buff watcher off when you're not using the potion; it keeps the buff you taught it, so switching it back on needs no re-teaching. Both switches remember their setting.
+
 ### Tabbing away from a fullscreen game?
 
 Some browsers (notably Firefox on Windows) can't get fresh frames from a single covered or fullscreen game window. If the preview freezes, the app will warn you. The reliable fix is to route the game through OBS:
