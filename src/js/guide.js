@@ -9,6 +9,8 @@ const HELP = {
   talk: ['Lie Detector check', 'Normal grinding and open menus stay low, and the real popup jumps to 80% or more. The little cloud shows my mood: napping when off, smiling while watching, panicking when it\'s go time.'],
   cam: ['Watch through OBS', 'If your browser keeps showing an old frame when you tab away, use this. In OBS, add a Window Capture of MapleStory (capture method: Windows 10), make it fill the canvas, then click Start Virtual Camera. Press this and I\'ll watch that feed instead.'],
   buff: ['Buff watcher', 'Teach me a buff to keep an eye on, like a potion that saves you from one fatal hit. Start watching, press this, then click the buff\'s icon in my window. If it disappears for a few seconds, usually because you died, I\'ll give you a soft chime so you can use it again. Hold this button to make me forget the buff.'],
+  ldOn: ['Lie Detector on/off', 'Switch this off when you don\'t need Lie Detector alerts, and I\'ll stay quiet about popups. I remember the setting next time.'],
+  buffOn: ['Buff watch on/off', 'Switch this off when you\'re not using the potion, and I\'ll stop checking it. I\'ll still remember the buff you taught me, so you can switch it back on any time without teaching me again.'],
   test: ['Practice run', 'Plays the alarm for a couple of seconds. Better to find out it\'s too quiet now than after you\'ve missed a Lie Detector!'],
   vol: ['Volume', 'Turn it up if you play with headphones on, or down if it keeps scaring your roommates.'],
   theme: ['Day or night', 'Pick whichever you like. Night mode dims the background, which is nicer when you play with the lights off.'],

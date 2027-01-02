@@ -59,7 +59,7 @@ function topStrip(img, cx, cy, size = ICON) {
   return { w, h, data };
 }
 
-const BUFF_LABEL = { none: 'not set', learn: 'picking…', ok: 'active', gone: 'gone!' };
+const BUFF_LABEL = { none: 'not set', learn: 'picking…', ok: 'active', gone: 'gone!', off: 'paused' };
 function setBuff(s) {
   body.dataset.buff = s;
   // while watching, show how well the icon matches so it's easy to see if tracking is shaky
@@ -67,7 +67,7 @@ function setBuff(s) {
     ? `active · ${Math.round(lastScore * 100)}%`
     : BUFF_LABEL[s];
 }
-const showState = () => setBuff(state.buffLearning ? 'learn' : tpl ? (gone ? 'gone' : 'ok') : 'none');
+const showState = () => setBuff(state.buffLearning ? 'learn' : !tpl ? 'none' : !state.buffOn ? 'off' : gone ? 'gone' : 'ok');
 
 /** Best score of the new template anywhere else on the bar (the learned icon itself blanked out). */
 function lookalike(img, cx, cy, size) {
@@ -117,6 +117,7 @@ export function learnAt(src, fx, fy, fsize) {
   }
   tpl = patch;
   store('ld_buff', encodeTemplate(tpl));
+  if (!state.buffOn) setBuffOn(true); // teaching a buff means you want it watched
   state.buffLearning = false;
   missingSince = 0;
   gone = false;
@@ -143,9 +144,24 @@ export function forget() {
 
 /* ---------- watching ---------- */
 
+/**
+ * Switches buff watching on or off. Off keeps the learned buff, so switching
+ * back on needs no re-teaching.
+ */
+export function setBuffOn(on) {
+  state.buffOn = on;
+  store('ld_on_buff', on ? '1' : '0');
+  $('buffOn').checked = on;
+  missingSince = 0;
+  gone = false;
+  seen = false; // when switched back on, it has to be clearly there again
+  lastChime = 0;
+  showState();
+}
+
 /** Runs on a detection tick with the current frame. */
 export function checkBuff(src) {
-  if (!tpl || state.buffLearning) return;
+  if (!tpl || state.buffLearning || !state.buffOn) return;
   const img = sample(src);
   if (!img) return;
   lastScore = matchTemplate(img.d, img.w, img.h, tpl).score;
@@ -189,6 +205,7 @@ export function resetBuff() {
 /* ---------- the button: click to teach (or cancel), hold to forget ---------- */
 
 export function initBuff() {
+  $('buffOn').checked = state.buffOn;
   const btn = $('buff');
   let holdT = null, held = false;
   btn.addEventListener('pointerdown', () => {

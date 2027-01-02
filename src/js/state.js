@@ -20,6 +20,10 @@ export const state = {
   box: null, // where the best popup match is, in preview fractions
   boxScore: 0,
 
+  // which watchers are switched on (each remembers its setting)
+  ldOn: store('ld_on_ld') !== '0',
+  buffOn: store('ld_on_buff') !== '0',
+
   // buff watcher
   buffLearning: false, // waiting for the player to click a buff icon in the preview
 

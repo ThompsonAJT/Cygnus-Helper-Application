@@ -7,7 +7,7 @@ import { initAlarm, startAlarm, stopAlarm } from './alarm.js';
 import { initGuide, setFrozen } from './guide.js';
 import { initTheme } from './theme.js';
 import { grab, start, stop } from './capture.js';
-import { buffRect, checkBuff, initBuff, learnAt } from './buff.js';
+import { buffRect, checkBuff, initBuff, learnAt, setBuffOn } from './buff.js';
 
 $('vol').value = store('ld_vol') || 70;
 $('vol').oninput = (e) => store('ld_vol', e.target.value);
@@ -183,9 +183,10 @@ async function tick() {
   state.box = res.box;
   state.boxScore = res.score;
 
-  const pct = Math.round(res.score * 100);
-  $('score').textContent = pct;
+  const pct = state.ldOn ? Math.round(res.score * 100) : 0;
+  $('score').textContent = state.ldOn ? pct : 'off';
   $('fill').style.width = `calc(${Math.min(100, pct)}% - 6px)`;
+  if (!state.ldOn) { state.box = null; state.boxScore = 0; }
 
   if (state.lastSig === state.prevSig) {
     if (++state.sameFor === FROZEN_TICKS) setFrozen(true);
@@ -195,7 +196,9 @@ async function tick() {
   }
   state.prevSig = state.lastSig;
 
-  if (pct >= state.th) {
+  if (!state.ldOn) {
+    state.hits = 0; // Lie Detector watching is switched off
+  } else if (pct >= state.th) {
     state.hits++;
     state.lastSeen = Date.now();
     if (state.hits >= HITS_NEEDED && !state.acked) startAlarm();
@@ -213,6 +216,22 @@ initTheme();
 initAlarm();
 initGuide();
 initBuff();
+
+/* ---------- per-watcher on/off switches ---------- */
+function setLd(on) {
+  state.ldOn = on;
+  store('ld_on_ld', on ? '1' : '0');
+  document.body.dataset.ld = on ? 'on' : 'off';
+  $('ldOn').checked = on;
+  if (!on) {
+    if (state.alarming) stopAlarm(false);
+    $('score').textContent = state.stream ? 'off' : '--';
+    $('fill').style.width = '0';
+  }
+}
+setLd(state.ldOn);
+$('ldOn').onchange = (e) => setLd(e.target.checked);
+$('buffOn').onchange = (e) => setBuffOn(e.target.checked);
 const onStart = () => paintLoop(state.video);
 $('go').onclick = async () => {
   if (state.stream) return stop();
